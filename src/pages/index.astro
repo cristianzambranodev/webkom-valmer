@@ -14,24 +14,21 @@ const cuenta = (c: string) => productos.filter((p) => p.cat === c).length;
 ---
 <Base title="Valmer Accesorios | Collares, aretes y pulseras en Santa Marta" description="Accesorios dorados en Santa Marta: collares, aretes, pulseras y anillos. Pide por WhatsApp, con domicilio en la ciudad y envíos a toda Colombia." image={img('collar-trebol-blanco')}>
   <section class="hero">
-    <div class="h-txt">
-      <div class="h-in">
+    <div class="h-wrap">
+      <div class="h-txt">
         <p class="label">Accesorios · Santa Marta</p>
         <h1>Detalles que <em>destacan</em> tu estilo</h1>
-        <p class="h-lead">Collares, aretes y pulseras doradas para todos los días, para salir de noche y para regalar. Los pides por WhatsApp y te llegan a casa.</p>
+        <p class="h-lead">Collares, aretes y pulseras doradas para el día a día, para salir y para regalar. Los pides por WhatsApp y te llegan a casa.</p>
         <div class="h-cta">
-          <a class="btn btn-butter" href="/colecciones/">Ver la vitrina</a>
-          <a class="btn btn-ghost-light" href={waHref('Hola Valmer, quiero ver el catálogo')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pedir por WhatsApp</a>
+          <a class="btn btn-wine" href="/colecciones/">Ver la vitrina</a>
+          <a class="link" href={waHref('Hola Valmer, quiero ver el catálogo')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pedir por WhatsApp</a>
         </div>
       </div>
-      <ul class="h-serv">
-        <li>Domicilios en Santa Marta</li><li>Envíos a toda Colombia</li>
-      </ul>
+      <a class="h-img" href={urlDe(hero)}>
+        <img src={img(hero.fotos[0].src)} alt={hero.fotos[0].alt} width="870" height="1088" fetchpriority="high" />
+        <span class="h-cap">{hero.nombre} <Icon name="arrow" /></span>
+      </a>
     </div>
-    <a class="h-img" href={urlDe(hero)}>
-      <img src={img(hero.fotos[0].src)} alt={hero.fotos[0].alt} width="870" height="1088" fetchpriority="high" />
-      <span class="h-cap"><span>{hero.nombre}</span><Icon name="arrow" /></span>
-    </a>
   </section>
 
   <section class="section cats-sec">
@@ -109,30 +106,29 @@ const cuenta = (c: string) => productos.filter((p) => p.cat === c).length;
 </Base>
 <style>
   /* Portada */
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: min(calc(100svh - var(--hdr) - 2.3rem), 820px); background: var(--wine); }
-  .h-txt { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(3rem, 6vw, 5.5rem) clamp(1.5rem, 6vw, 6rem) 2.2rem; color: var(--cream); }
-  .h-in { margin-block: auto; max-width: 560px; }
-  .h-txt .label { color: var(--gold-l); }
-  h1 { color: var(--cream); font-size: clamp(3.1rem, 6.4vw, 6.2rem); line-height: .98; margin: 1.4rem 0 1.5rem; font-weight: 450; }
-  h1 em { color: var(--butter); }
-  .h-lead { font-size: 1.05rem; color: rgba(251,247,240,.78); max-width: 42ch; }
-  .h-cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.3rem; }
-  .h-serv { list-style: none; margin: 3rem 0 0; padding: 1.3rem 0 0; border-top: 1px solid rgba(236,217,162,.18); display: flex; gap: 2.2rem; font: 400 .66rem/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: rgba(251,247,240,.62); }
-  .h-img { position: relative; display: block; overflow: hidden; }
-  .h-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+  .hero { padding: clamp(1.75rem, 3.5vw, 3rem) 0 0; }
+  .h-wrap { width: var(--wrap); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .h-txt { max-width: 470px; }
+  h1 { font-size: clamp(2.5rem, 4.2vw, 3.9rem); line-height: 1.02; margin: 1.1rem 0 1.2rem; font-weight: 450; color: var(--wine); }
+  h1 em { color: var(--gold); }
+  .h-lead { font-size: 1rem; color: var(--muted); max-width: 40ch; }
+  .h-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; margin-top: 2rem; }
+  .h-cta .link :global(.icon) { width: 15px; height: 15px; }
+  .h-img { position: relative; display: block; overflow: hidden; height: clamp(360px, 36vw, 500px); }
+  .h-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
   .h-img:hover img { transform: scale(1.03); }
-  .h-cap { position: absolute; left: 1.4rem; bottom: 1.4rem; display: inline-flex; align-items: center; gap: .7rem; background: var(--cream); color: var(--wine); padding: .8rem 1rem; font: 500 .66rem/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; }
-  .h-cap :global(.icon) { width: 14px; height: 14px; }
+  .h-cap { position: absolute; right: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: .55rem; background: rgba(251,247,240,.92); color: var(--wine); padding: .6rem .8rem; font: 500 .6rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; }
+  .h-cap :global(.icon) { width: 12px; height: 12px; }
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; min-height: 0; }
-    .h-img { order: -1; aspect-ratio: 4 / 4.4; }
-    .h-txt { padding: 2.6rem 1.25rem 1.8rem; }
-    h1 { margin: 1rem 0 1.1rem; }
-    .h-cta .btn { flex: 1 1 100%; }
-    .h-serv { margin-top: 2.4rem; gap: 1.2rem; flex-wrap: wrap; font-size: .58rem; }
+    .hero { padding-top: 1.25rem; }
+    .h-wrap { grid-template-columns: 1fr; gap: 1.6rem; }
+    .h-img { order: -1; height: auto; aspect-ratio: 4 / 3; }
+    h1 { font-size: clamp(2.3rem, 10vw, 2.9rem); margin: .8rem 0 .9rem; }
+    .h-cta { margin-top: 1.5rem; gap: 1.3rem; }
   }
 
   /* Categorías */
+  .cats-sec { padding-top: clamp(3.5rem, 6vw, 5rem); }
   .cats { width: var(--wrap); margin-inline: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
   .cat { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; color: var(--cream); text-decoration: none; }
   .cat img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
