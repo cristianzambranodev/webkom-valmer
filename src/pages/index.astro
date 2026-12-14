@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import { productos, categorias } from '../data/productos';
+import { waHref } from '../lib/contact';
+import { site } from '../site.config';
+const by = (s: string) => productos.find((p) => p.slug === s)!;
+const nuevos = ['cadena-corazon', 'collar-noir', 'collar-corazon-cristal', 'topos-trebol'].map(by);
+const cuenta = categorias.map((c) => ({ c, n: productos.filter((p) => p.categoria === c).length }));
+const puestos = ['brazalete-trebol', 'pulsera-trebol', 'collar-delfin', 'pulsera-trebol-negro', 'collar-perlas'].map(by);
+const nos = [
+  ['bañarte', 'con tus accesorios puestos.'],
+  ['aplicar perfume', 'directo sobre tus cadenas.'],
+  ['dejar tus anillos', 'tirados en cualquier parte.'],
+  ['salir de casa', 'sin tus accesorios favoritos.'],
+];
+---
+<Base title="Valmer Accesorios | Collares, aretes y pulseras en Santa Marta" description="Detalles que destacan tu estilo: collares, aretes, pulseras y sets de Valmer. Domicilios en Santa Marta y envíos a toda Colombia. Pide por WhatsApp." image="/productos/cadena-corazon.webp">
+  <section class="hero">
+    <div class="hero-in">
+      <div class="copy">
+        <h1>Detalles que destacan tu estilo.</h1>
+        <ul class="bio">
+          <li><Icon name="sparkles" /> Prendas exclusivas</li>
+          <li><Icon name="map-pin" /> Santa Marta, con domicilio</li>
+          <li><Icon name="package" /> Envíos a todo el país</li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn-gold" href={waHref('Hola Valmer, quiero ver el catálogo')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pregunta por el catálogo</a>
+          <a class="link" href="/colecciones/">Ver la vitrina <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+      <div class="mosaic">
+        <img class="m1" src="/productos/cadena-corazon.webp" alt="Cadena Corazón puesta, sobre una blusa azul" width="480" height="600" fetchpriority="high" />
+        <img class="m2" src="/productos/aretes-tortuga.webp" alt="Aretes de tortuga en la tarjeta de Valmer" width="480" height="600" />
+        <img class="m3" src="/productos/topos-trebol.webp" alt="Topos Trébol puestos" width="480" height="600" />
+      </div>
+    </div>
+  </section>
+
+  <nav class="cats" aria-label="Categorías">
+    <div class="wrap cats-in">
+      {cuenta.map(({ c, n }) => <a href={`/colecciones/#${c.toLowerCase()}`}>{c}<sup>{n}</sup></a>)}
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="title">Lo nuevo de diciembre</h2>
+        <a class="link dark" href="/colecciones/">Toda la vitrina <Icon name="arrow-right" /></a>
+      </div>
+      <div class="row">{nuevos.map((p, i) => <ProductCard p={p} eager={i < 2} />)}</div>
+    </div>
+  </section>
+
+  <section class="team">
+    <div class="half blanco">
+      <img src="/productos/brazalete-trebol.webp" alt="Brazalete Trébol blanco con brillantes, en la muñeca" width="480" height="600" loading="lazy" />
+    </div>
+    <div class="half negro">
+      <p class="q">¿Team Blanco<br />o Team Negro?</p>
+      <p class="sub">Nuestros brazaletes de trébol elevan cualquier outfit básico. Brillan hermoso y combinan con todo.</p>
+      <a class="btn btn-gold" href={waHref('Hola Valmer, quiero apartar un Brazalete Trébol')} target="_blank" rel="noopener">Apartar el mío</a>
+    </div>
+  </section>
+
+  <section class="section puestos">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="title">Porque nos encanta verlos puestos</h2>
+      </div>
+    </div>
+    <div class="strip" tabindex="0" aria-label="Fotos de piezas puestas">
+      {puestos.map((p) => <a href={p.ig} target="_blank" rel="noopener"><img src={p.foto} alt={p.fotoAlt} width="480" height="600" loading="lazy" /><span>{p.nombre}</span></a>)}
+    </div>
+  </section>
+
+  <section class="no">
+    <div class="wrap no-in">
+      <div>
+        <h2>Es NO-viembre</h2>
+        <p>Para que tus accesorios te duren más tiempo.</p>
+      </div>
+      <ol>{nos.map(([a, b]) => <li><b>NO</b> <span><strong>{a}</strong> {b}</span></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="section ig">
+    <div class="wrap ig-in">
+      <div>
+        <h2 class="title">Más de 7.000 personas ya nos siguen</h2>
+        <p class="lead">Novedades, piezas puestas y lo que llega cada semana, primero en Instagram.</p>
+        <a class="btn btn-line" href={site.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> @valmer_sm</a>
+      </div>
+      <div class="feed">
+        {['set-tortuga', 'argollas-colores', 'topos-concha-estrella', 'brazaletes-dorados'].map(by).map((p) => <a href={p.ig} target="_blank" rel="noopener" aria-label={`${p.nombre} en Instagram`}><img src={p.foto} alt="" width="480" height="600" loading="lazy" /></a>)}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .hero { background: var(--wine); color: var(--cream); }
+  .hero-in { width: var(--wrap); margin-inline: auto; display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
+  h1 { font-size: clamp(2.7rem, 6.8vw, 5.6rem); color: var(--butter); }
+  .bio { list-style: none; margin: 1.8rem 0 0; padding: 0; display: grid; gap: .55rem; font-weight: 300; }
+  .bio li { display: flex; align-items: center; gap: .7rem; }
+  .bio :global(.icon) { width: 18px; height: 18px; color: var(--butter); }
+  .actions { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; margin-top: 2.2rem; }
+  .link { display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; font-weight: 500; border-bottom: 1.5px solid rgba(240,223,160,.5); padding-bottom: 2px; }
+  .link.dark { color: var(--wine); border-color: var(--butter-2); }
+  .link :global(.icon) { width: 16px; height: 16px; }
+  .mosaic { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; gap: .7rem; }
+  .mosaic img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+  .m1 { grid-row: span 2; aspect-ratio: 4/5.3; }
+  .m2, .m3 { aspect-ratio: auto; }
+  @media (max-width: 860px) {
+    .hero-in { grid-template-columns: 1fr; padding-top: 1.2rem; }
+    .mosaic { order: -1; grid-template-columns: 1.4fr 1fr; }
+    .m1 { aspect-ratio: 4/4.6; }
+  }
+  .cats { background: var(--wine-3); }
+  .cats-in { display: flex; gap: .4rem 2.2rem; flex-wrap: wrap; justify-content: center; padding: 1rem 0; }
+  .cats a { color: var(--cream); text-decoration: none; font-family: var(--display); font-size: 1.35rem; }
+  .cats a:hover { color: var(--butter); }
+  .cats sup { font: 500 .7rem var(--sans); color: var(--butter); margin-left: .2rem; }
+  @media (max-width: 600px) { .cats-in { gap: .2rem 1.4rem; } .cats a { font-size: 1.15rem; } }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.3rem; }
+  @media (max-width: 860px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem .8rem; } }
+  .team { display: grid; grid-template-columns: 1fr 1fr; }
+  .half img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4/5; max-height: 640px; }
+  .negro { background: #111; color: #fff; display: grid; align-content: center; justify-items: start; gap: 1.2rem; padding: clamp(2.5rem, 6vw, 5rem); }
+  .q { font-family: var(--display); font-size: clamp(2.3rem, 5vw, 4rem); line-height: 1.02; }
+  .sub { font-weight: 300; opacity: .8; max-width: 34ch; }
+  @media (max-width: 760px) { .team { grid-template-columns: 1fr; } .half img { aspect-ratio: 1; } }
+  .puestos { padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(220px, 26vw, 330px); gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 max(1.25rem, (100% - 1240px) / 2) 1rem; scrollbar-width: thin; }
+  .strip a { scroll-snap-align: start; text-decoration: none; }
+  .strip img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; border-radius: 4px; }
+  .strip span { display: block; margin-top: .5rem; font-size: .9rem; color: var(--muted); }
+  @media (max-width: 600px) { .strip { grid-auto-columns: 62%; } }
+  .no { background: var(--butter); color: var(--wine); padding: clamp(3.5rem, 8vw, 6rem) 0; }
+  .no-in { display: grid; grid-template-columns: .8fr 1.2fr; gap: 2rem 4rem; align-items: start; }
+  .no h2 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
+  .no-in > div p { margin-top: .8rem; }
+  .no ol { list-style: none; margin: 0; padding: 0; }
+  .no li { display: flex; gap: 1rem; align-items: baseline; padding: 1rem 0; border-top: 1.5px solid rgba(75,0,23,.2); font-size: 1.1rem; }
+  .no li:last-child { border-bottom: 1.5px solid rgba(75,0,23,.2); }
+  .no b { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; min-width: 2.6ch; }
+  .no strong { font-weight: 600; }
+  @media (max-width: 760px) { .no-in { grid-template-columns: 1fr; } .no li { font-size: 1rem; } .no b { font-size: 1.6rem; } }
+  .ig-in { display: grid; grid-template-columns: .9fr 1.1fr; gap: 2rem 4rem; align-items: center; }
+  .ig .lead { margin: 1rem 0 1.6rem; }
+  .ig .btn { color: var(--wine); }
+  .feed { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+  .feed img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+  @media (max-width: 760px) { .ig-in { grid-template-columns: 1fr; } }
+</style>

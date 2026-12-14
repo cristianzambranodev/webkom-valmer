@@ -1,0 +1,109 @@
+---
+import '@fontsource/gloock/latin-400.css';
+import '@fontsource-variable/jost';
+import '../styles/global.css';
+import Wordmark from '../components/Wordmark.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../site.config';
+import { waHref } from '../lib/contact';
+interface Props { title: string; description: string; jsonld?: object; image?: string; }
+const { title, description, jsonld, image = '/productos/collar-noir.webp' } = Astro.props;
+const ogImage = new URL(image, site.url).href;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ld = jsonld ?? { '@context': 'https://schema.org', '@type': 'JewelryStore', name: site.name, url: site.url, slogan: 'Detalles que destacan tu estilo', logo: new URL('/apple-touch-icon.png', site.url).href, image: ogImage, priceRange: 'Consultar por WhatsApp', address: { '@type': 'PostalAddress', addressLocality: 'Santa Marta', addressRegion: 'Magdalena', addressCountry: 'CO' }, areaServed: 'CO', sameAs: [site.instagram] };
+const links = [{ href: '/colecciones/', label: 'Vitrina' }, { href: '/nosotros/', label: 'Nosotros' }, { href: '/como-comprar/', label: 'Cómo comprar' }, { href: '/contacto/', label: 'Contacto' }];
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {site.temporal && <meta name="robots" content="noindex, nofollow" />}
+  <meta name="theme-color" content="#4b0017" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:type" content="website" /><meta property="og:locale" content="es_CO" /><meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} /><meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  {site.preview && <div class="preview-bar" role="note">Vista previa de Webkom · Logo, fotos y textos tomados de @valmer_sm. Falta confirmar precios y nombres de algunas piezas.</div>}
+  <header class="hdr">
+    <div class="wrap bar">
+      <a href="/" class="brand" aria-label="Valmer accesorios, inicio"><Wordmark width={118} sub={false} /></a>
+      <nav aria-label="Principal" class="nav"><ul id="menu" class="menu">
+        {links.map((l) => <li><a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>)}
+        <li class="m-only"><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></li>
+      </ul></nav>
+      <a class="order" href={waHref('Hola Valmer, quiero ver el catálogo')} target="_blank" rel="noopener"><Icon name="whatsapp" /><span>Pedir</span></a>
+      <button class="toggle" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú"><Icon name="menu" /></button>
+    </div>
+  </header>
+  <main id="main"><slot /></main>
+  <footer class="ftr">
+    <div class="wrap">
+      <div class="top">
+        <Wordmark light width={200} />
+        <p class="tag">Detalles que destacan tu estilo.</p>
+      </div>
+      <div class="cols">
+        <div><p class="h">Tienda</p><a href="/colecciones/">Colecciones</a><a href="/como-comprar/">Cómo comprar</a><a href="/como-comprar/#cuidado">Cuidado de tus accesorios</a></div>
+        <div><p class="h">Valmer</p><a href="/nosotros/">Nosotros</a><a href="/contacto/">Contacto</a></div>
+        <div><p class="h">Entregas</p><p>Domicilios en Santa Marta</p><p>Envíos a toda Colombia</p><p>Pedidos por WhatsApp o DM</p></div>
+        <div><p class="h">Síguenos</p><a class="soc" href={site.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> @valmer_sm</a><a class="soc" href={waHref('Hola Valmer')} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a></div>
+      </div>
+      <div class="legal"><span>© {new Date().getFullYear()} Valmer accesorios · Santa Marta, Colombia</span><span>Sitio por <a href="https://webkomagency.com" target="_blank" rel="noopener">Webkom</a></span></div>
+    </div>
+  </footer>
+  <a class="float" href={waHref('Hola Valmer, quiero hacer un pedido')} target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><Icon name="whatsapp" /></a>
+  <script>
+    const btn = document.querySelector<HTMLButtonElement>('.hdr .toggle');
+    const menu = document.getElementById('menu');
+    btn?.addEventListener('click', () => { const open = btn.getAttribute('aria-expanded') === 'true'; btn.setAttribute('aria-expanded', String(!open)); btn.setAttribute('aria-label', open ? 'Abrir menú' : 'Cerrar menú'); menu?.classList.toggle('open', !open); });
+  </script>
+</body>
+</html>
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(250,245,234,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 2rem; height: 70px; }
+  .brand { text-decoration: none; color: var(--wine); margin-right: auto; }
+  .menu { display: flex; gap: 1.8rem; list-style: none; margin: 0; padding: 0; }
+  .menu a { text-decoration: none; font-size: .95rem; padding: .3rem 0; border-bottom: 1.5px solid transparent; transition: border-color .25s; }
+  .menu a:hover, .menu a[aria-current='page'] { border-color: var(--wine); }
+  .m-only { display: none; }
+  .order { display: inline-flex; gap: .45rem; align-items: center; text-decoration: none; font-size: .9rem; font-weight: 500; color: var(--cream); background: var(--wine); padding: .55rem 1rem; border-radius: 999px; }
+  .order :global(.icon) { width: 18px; height: 18px; }
+  .toggle { display: none; width: 42px; height: 42px; padding: 0; place-items: center; background: none; border: 0; color: var(--wine); cursor: pointer; }
+  .toggle :global(.icon) { width: 26px; height: 26px; }
+  @media (max-width: 860px) {
+    .bar { gap: .6rem; height: 64px; }
+    .toggle { display: grid; }
+    .nav { position: absolute; inset: 64px 0 auto; }
+    .menu { display: none; flex-direction: column; gap: 0; background: var(--cream); border-bottom: 1px solid var(--line); padding: .4rem 1.25rem 1.4rem; box-shadow: 0 20px 30px -20px rgba(0,0,0,.25); }
+    .menu.open { display: flex; }
+    .m-only { display: block; }
+    .menu a { display: block; font-family: var(--display); font-size: 1.8rem; color: var(--wine); padding: .45rem 0; border: 0; }
+    .order { padding: .5rem .8rem; }
+  }
+  .ftr { background: var(--wine); color: var(--cream); padding: 4.5rem 0 2rem; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; padding-bottom: 2.5rem; border-bottom: 1px solid rgba(240,223,160,.2); }
+  .tag { font-family: var(--display); font-size: clamp(1.4rem, 3vw, 2rem); color: var(--cream); }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; padding: 3rem 0; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr 1fr; } }
+  .cols div { display: grid; gap: .5rem; align-content: start; font-weight: 300; }
+  .cols a { text-decoration: none; opacity: .85; }
+  .soc { display: inline-flex; align-items: center; gap: .5rem; }
+  .soc :global(.icon) { width: 18px; height: 18px; }
+  .cols a:hover { opacity: 1; color: var(--butter); }
+  .h { font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--butter); margin-bottom: .3rem; font-weight: 500; opacity: .75; }
+  .legal { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: .8rem; opacity: .7; border-top: 1px solid rgba(240,223,160,.2); padding-top: 1.5rem; }
+  .float { position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 60; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: #25d366; color: #fff; box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); transition: transform .2s; }
+  .float:hover { transform: scale(1.06); }
+  .float :global(.icon) { width: 28px; height: 28px; }
+</style>

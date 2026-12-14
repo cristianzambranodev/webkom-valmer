@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { waHref } from '../lib/contact';
+import { site } from '../site.config';
+// Consejos del post «Es NO-viembre» de Valmer (nov 2026). Completar con su carrusel «Cómo cuidar tus accesorios».
+const cuidado = [
+  { i: 'droplets', t: 'No te bañes con tus accesorios puestos.' },
+  { i: 'spray-can', t: 'No apliques el perfume directo sobre tus cadenas.' },
+  { i: 'gem', t: 'No dejes tus anillos tirados en cualquier parte: guárdalos.' },
+  { i: 'heart', t: 'Y no salgas de casa sin tus accesorios favoritos.' },
+];
+const pasos = [
+  { i: 'search', t: 'Elige', d: 'Mira la vitrina y escoge tu pieza.' },
+  { i: 'message-circle', t: 'Escríbenos', d: 'Toca “Lo quiero” y te atendemos por WhatsApp o por DM.' },
+  { i: 'credit-card', t: 'Paga', d: 'Te compartimos los medios de pago disponibles.' },
+  { i: 'package', t: 'Recibe', d: 'Domicilio en Santa Marta o envío a tu ciudad.' },
+];
+---
+<Base title="Cómo comprar | Valmer Accesorios" description="Compra tus accesorios Valmer en 4 pasos por WhatsApp. Domicilios en Santa Marta, envíos a toda Colombia y consejos para cuidar tus piezas." image="/productos/brazaletes-dorados.webp">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Cómo comprar</p>
+      <h1>Fácil, por <em>WhatsApp</em></h1>
+      <p class="lead">Sin registros ni carritos. Eliges, nos escribes y te lo llevamos.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap steps">
+      {pasos.map((p, i) => <div class="step"><span class="n">0{i + 1}</span><Icon name={p.i} /><h2>{p.t}</h2><p>{p.d}</p></div>)}
+    </div>
+    <div class="wrap center" style="margin-top:3rem"><a class="btn btn-wine" href={waHref('Hola Valmer, quiero hacer un pedido')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Hacer mi pedido</a></div>
+  </section>
+  <section class="info">
+    <div class="wrap info-grid">
+      <div class="box"><h3>Medios de pago</h3><p>Te los compartimos por chat al confirmar tu pedido.</p>{site.preview && <p class="sm"><span class="ph">Pendiente</span> Listarlos aquí (están en su destacada «medios de pago»).</p>}</div>
+      <div class="box"><h3>Envíos</h3><p>Domicilios en Santa Marta y envíos a toda Colombia.</p>{site.preview && <p class="sm"><span class="ph">Pendiente</span> Costos y tiempos de entrega.</p>}</div>
+      <div class="box"><h3>Cambios y garantía</h3><p>{site.preview && <span class="ph">Pendiente</span>} Política por confirmar.</p></div>
+    </div>
+  </section>
+  <section class="section care" id="cuidado">
+    <div class="wrap care-in">
+      <div>
+        <p class="eyebrow">Cuidado</p>
+        <h2 class="title">Cómo cuidar tus <em>accesorios</em></h2>
+        <p class="lead" style="margin-top:1rem">Más tiempo con ellos. Esto es lo que siempre te recordamos.</p>
+        <img class="care-img" src="/productos/pulsera-trebol-negro.webp" alt="Pulsera y anillo de trébol negro puestos" width="480" height="600" loading="lazy" />
+      </div>
+      <ul class="care-list">{cuidado.map((c) => <li><Icon name={c.i} /><span>{c.t}</span></li>)}</ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; counter-reset: s; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .steps { grid-template-columns: 1fr; } }
+  .step { padding: 2rem 1.5rem; background: #fff; border-top: 2px solid var(--gold); }
+  .step { position: relative; }
+  .n { position: absolute; top: 1.4rem; right: 1.4rem; font-family: var(--display); font-size: 1.6rem; color: var(--gold); line-height: 1; }
+  .step :global(.icon) { width: 30px; height: 30px; color: var(--wine); }
+  .step h2 { font-size: 2rem; margin: .6rem 0 .4rem; }
+  .step p { color: var(--muted); font-weight: 300; }
+  .info { background: var(--cream-2); padding: clamp(3rem, 7vw, 5rem) 0; border-block: 1px solid var(--line); }
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  @media (max-width: 760px) { .info-grid { grid-template-columns: 1fr; } }
+  .box h3 { font-size: 1.7rem; margin-bottom: .6rem; color: var(--wine); }
+  .box p { font-weight: 300; }
+  .sm { margin-top: .5rem; font-size: .9rem; }
+  .care-in { display: grid; grid-template-columns: 1fr 1.3fr; gap: 3rem; align-items: start; }
+  @media (max-width: 860px) { .care-in { grid-template-columns: 1fr; } }
+  .care-img { width: 100%; max-width: 320px; height: auto; aspect-ratio: 4/5; object-fit: cover; margin-top: 2rem; }
+  @media (max-width: 860px) { .care-img { display: none; } }
+  .care-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .7rem; }
+  .care-list li { display: flex; gap: 1rem; align-items: center; background: #fff; border: 1px solid var(--line); padding: 1rem 1.2rem; font-size: 1.05rem; }
+  .care-list :global(.icon) { width: 26px; height: 26px; color: var(--wine); padding: 6px; box-sizing: content-box; background: var(--cream-2); border-radius: 50%; }
+</style>

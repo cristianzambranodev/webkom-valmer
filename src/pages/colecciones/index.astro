@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { productos, categorias } from '../../data/productos';
+import { site } from '../../site.config';
+---
+<Base title="Colecciones | Valmer Accesorios" description="La vitrina de Valmer: collares, aretes, pulseras y sets en dorado. Domicilios en Santa Marta y envíos a toda Colombia. Pide tu pieza por WhatsApp." image="/productos/cadena-corazon.webp">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Colecciones</p>
+      <h1>Nuestra <em>vitrina</em></h1>
+      <p class="lead">Toca “Lo quiero” y te abrimos WhatsApp con la pieza ya anotada. Los precios te los damos por chat.</p>
+      {site.preview && <p class="lead" style="margin-top:1rem;font-size:.95rem"><span class="ph">Por confirmar</span> Fotos de su Instagram. Valmer confirma nombres, precios y disponibilidad.</p>}
+    </div>
+  </section>
+  <section class="section" style="padding-top:2.5rem">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="chip" aria-pressed="true" data-f="todo">Todo</button>
+        {categorias.map((c) => <button type="button" class="chip" id={c.toLowerCase()} aria-pressed="false" data-f={c}>{c}</button>)}
+      </div>
+      <div class="grid-p" id="grid">{productos.map((p, i) => <ProductCard p={p} eager={i < 4} />)}</div>
+    </div>
+  </section>
+</Base>
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  const cards = document.querySelectorAll<HTMLElement>('#grid .card');
+  function apply(f: string) {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.f === f)));
+    cards.forEach((card) => { card.hidden = !(f === 'todo' || card.dataset.cat === f); });
+  }
+  chips.forEach((chip) => chip.addEventListener('click', () => apply(chip.dataset.f!)));
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const match = [...chips].find((c) => c.id === hash);
+  if (match) apply(match.dataset.f!);
+</script>
+<style>
+  .filters { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; scroll-margin-top: 120px; }
+  .chip { font: 500 .76rem var(--sans); letter-spacing: .18em; text-transform: uppercase; padding: .65rem 1.1rem; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; transition: all .3s; scroll-margin-top: 120px; }
+  .chip:hover { border-color: var(--wine); }
+  .chip[aria-pressed='true'] { background: var(--wine); color: var(--cream); border-color: var(--wine); }
+</style>

@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { waHref } from '../lib/contact';
+import { site } from '../site.config';
+import { productos } from '../data/productos';
+---
+<Base title="Contacto | Valmer Accesorios" description="Escríbele a Valmer por WhatsApp o Instagram. Domicilios en Santa Marta y envíos a toda Colombia.">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Contacto</p>
+      <h1>Hablemos</h1>
+      <p class="lead">Déjanos tus datos y la pieza que te gustó. Te respondemos por WhatsApp.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap grid">
+      <form class="form" data-wa-form data-intro="Hola Valmer, me interesa una pieza." data-wa={site.whatsapp} data-fallback={site.contactFallback.href} data-fallback-label={site.contactFallback.label}>
+        <label>Nombre<input data-label="Nombre" name="nombre" required autocomplete="name" /></label>
+        <label>Ciudad<input data-label="Ciudad" name="ciudad" required autocomplete="address-level2" /></label>
+        <label>Pieza de interés
+          <input data-label="Pieza" name="pieza" list="piezas" placeholder="Ej. Collar Noir" />
+          <datalist id="piezas">{productos.map((p) => <option value={p.nombre} />)}</datalist>
+        </label>
+        <label>Mensaje<textarea data-label="Mensaje" name="mensaje" rows="4"></textarea></label>
+        <button class="btn btn-wine" type="submit"><Icon name="whatsapp" /> Enviar por WhatsApp</button>
+        <p class="status" data-status role="status" aria-live="polite"></p>
+      </form>
+      <aside class="side">
+        <a class="row" href={waHref('Hola Valmer')} target="_blank" rel="noopener"><Icon name="whatsapp" /><span><strong>WhatsApp</strong><small>Pedidos y asesoría</small></span></a>
+        <a class="row" href={site.instagram} target="_blank" rel="noopener"><Icon name="instagram" /><span><strong>@valmer_sm</strong><small>Novedades, catálogo y DM</small></span></a>
+        <div class="row static"><Icon name="map-pin" /><span><strong>Santa Marta, Magdalena</strong><small>Domicilios en la ciudad · Envíos a toda Colombia</small></span></div>
+      </aside>
+    </div>
+  </section>
+</Base>
+<script>
+  import { initContactForms } from '../scripts/contact-form';
+  initContactForms();
+</script>
+<style>
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 5vw, 4rem); }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .form { display: grid; gap: 1.2rem; background: #fff; padding: clamp(1.4rem, 3vw, 2.4rem); border-top: 2px solid var(--gold); }
+  label { display: grid; gap: .45rem; font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  input, textarea { font: 300 1.05rem var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); background: var(--cream); border: 0; border-bottom: 1px solid var(--line); padding: .85rem .9rem; }
+  input:focus, textarea:focus { outline: none; border-bottom-color: var(--wine); background: #fff8ea; }
+  .form .btn { justify-content: center; }
+  .status { color: var(--wine); font-size: .9rem; min-height: 1em; }
+  .side { display: grid; gap: .2rem; align-content: start; }
+  .row { display: flex; gap: 1rem; align-items: center; padding: 1.3rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .row:not(.static):hover strong { color: var(--wine); }
+  .row :global(.icon) { width: 26px; height: 26px; color: var(--wine); }
+  .row span { display: grid; }
+  .row strong { font-family: var(--display); font-size: 1.5rem; font-weight: 400; }
+  .row small { color: var(--muted); }
+</style>
