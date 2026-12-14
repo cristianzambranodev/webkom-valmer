@@ -1,0 +1,163 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { productos } from '../../data/productos';
+import { waHref } from '../../lib/contact';
+import { site } from '../../site.config';
+export function getStaticPaths() { return productos.map((p) => ({ params: { slug: p.slug } })); }
+const { slug } = Astro.params;
+const i = productos.findIndex((x) => x.slug === slug);
+const p = productos[i];
+const misma = productos.filter((x) => x.categoria === p.categoria && x.slug !== p.slug);
+const otras = productos.filter((x) => x.categoria !== p.categoria && x.slug !== p.slug);
+const rel = [...misma, ...otras].slice(0, 4);
+const variantes = p.slug === 'brazalete-trebol' ? ['Blanco', 'Negro'] : [];
+const canonical = new URL(`/colecciones/${p.slug}/`, site.url).href;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Product', name: p.nombre, description: p.detalle,
+  image: new URL(p.foto, site.url).href, category: p.categoria, url: canonical,
+  brand: { '@type': 'Brand', name: 'Valmer' },
+};
+---
+<Base title={`${p.nombre} | Valmer Accesorios`} description={`${p.nombre}: ${p.detalle} Pídela por WhatsApp. Domicilios en Santa Marta y envíos a toda Colombia.`} image={p.foto} jsonld={ld}>
+  <nav class="wrap crumbs" aria-label="Ruta">
+    <a href="/">Inicio</a><span>/</span><a href="/colecciones/">Vitrina</a><span>/</span><a href={`/colecciones/#${p.categoria.toLowerCase()}`}>{p.categoria}</a>
+  </nav>
+
+  <section class="wrap pdp">
+    <figure class="gal">
+      <img src={p.foto} alt={p.fotoAlt} width="480" height="600" fetchpriority="high" />
+      {p.etiquetas?.[0] && <span class="badge">{p.etiquetas[0]}</span>}
+    </figure>
+
+    <div class="info">
+      <p class="eyebrow">{p.categoria}</p>
+      <h1>{p.nombre}</h1>
+      <p class="det">{p.detalle}</p>
+      {p.frase && <p class="frase">“{p.frase}”</p>}
+
+      <form class="buy" data-order data-nombre={p.nombre}>
+        <p class="price">Precio por WhatsApp <span>Te lo enviamos por chat, con la disponibilidad.</span></p>
+        {variantes.length > 0 && (
+          <fieldset class="var">
+            <legend>Color: <b data-sel>{variantes[0]}</b></legend>
+            <div>{variantes.map((v, k) => <label><input type="radio" name="var" value={v} checked={k === 0} /><span class={`sw sw-${v.toLowerCase()}`} aria-hidden="true"></span>{v}</label>)}</div>
+          </fieldset>
+        )}
+        <button class="btn btn-wine full" type="submit"><Icon name="whatsapp" /> Lo quiero</button>
+        <a class="btn btn-line full" href={p.ig} target="_blank" rel="noopener"><Icon name="instagram" /> Verla en Instagram</a>
+        <ul class="perks">
+          <li><Icon name="map-pin" /> Domicilio en Santa Marta</li>
+          <li><Icon name="truck" /> Envíos a toda Colombia</li>
+          <li><Icon name="message-circle" /> Te asesoramos por chat</li>
+        </ul>
+      </form>
+
+      <div class="acc">
+        <details open>
+          <summary>Detalles <Icon name="plus" /></summary>
+          <p>{p.detalle} Categoría: {p.categoria.toLowerCase()}. ¿Dudas con la medida o el color? Pregúntanos por WhatsApp y te mandamos más fotos.</p>
+        </details>
+        <details>
+          <summary>Envíos y entregas <Icon name="plus" /></summary>
+          <p>Hacemos domicilios en Santa Marta y enviamos a todo el país. Al escribirnos te contamos el costo y el tiempo de entrega para tu ciudad.</p>
+        </details>
+        <details>
+          <summary>Cuidado de tu pieza <Icon name="plus" /></summary>
+          <p>Quítatela antes de bañarte, aplica el perfume antes de ponértela y guárdala cuando no la uses, nunca suelta en cualquier parte. <a href="/como-comprar/#cuidado">Ver más consejos</a></p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="more">
+    <div class="wrap">
+      <div class="head"><h2 class="title">Combínala con</h2><a class="link" href="/colecciones/">Toda la vitrina <Icon name="arrow-right" /></a></div>
+      <div class="row">{rel.map((r) => <ProductCard p={r} />)}</div>
+    </div>
+  </section>
+
+  <div class="sticky-buy">
+    <span><b>{p.nombre}</b><small>Precio por WhatsApp</small></span>
+    <a class="btn btn-wine" href={waHref(`Hola Valmer, la quiero: ${p.nombre}`)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Lo quiero</a>
+  </div>
+</Base>
+<script>
+  import { site } from '../../site.config';
+  document.querySelectorAll<HTMLFormElement>('[data-order]').forEach((f) => {
+    const sel = f.querySelector('[data-sel]');
+    f.querySelectorAll<HTMLInputElement>('input[name=var]').forEach((r) => r.addEventListener('change', () => { if (sel) sel.textContent = r.value; }));
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = (f.querySelector('input[name=var]:checked') as HTMLInputElement | null)?.value;
+      const txt = `Hola Valmer, la quiero: ${f.dataset.nombre}${v ? ` (${v})` : ''}. ¿Qué precio tiene?`;
+      const url = site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(txt)}` : site.contactFallback.href;
+      window.open(url, '_blank', 'noopener');
+    });
+  });
+  const bar = document.querySelector<HTMLElement>('.sticky-buy');
+  const box = document.querySelector('.buy');
+  if (bar && box) new IntersectionObserver(([e]) => bar.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(box);
+</script>
+<style>
+  .crumbs { display: flex; gap: .5rem; align-items: center; padding: 1.4rem 0 0; font-size: .8rem; color: var(--muted); letter-spacing: .04em; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: var(--wine); }
+  .crumbs span { opacity: .5; }
+  .pdp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(2rem, 6vw, 5.5rem); padding: 1.4rem 0 clamp(3.5rem, 8vw, 6rem); align-items: start; }
+  .gal { margin: 0; position: sticky; top: 92px; background: var(--cream-2); border-radius: 4px; overflow: hidden; max-width: 560px; justify-self: end; width: 100%; }
+  .gal img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
+  .badge { position: absolute; left: 1rem; top: 1rem; background: var(--butter); color: var(--wine); font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; padding: .35rem .8rem; border-radius: 999px; }
+  .info { max-width: 470px; padding-top: 1rem; }
+  h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); color: var(--wine); margin: .7rem 0 .9rem; }
+  .det { font-size: 1.1rem; font-weight: 300; color: var(--ink); }
+  .frase { font-family: var(--display); font-size: 1.25rem; line-height: 1.35; color: var(--wine-2); margin-top: 1.4rem; padding-left: 1rem; border-left: 2px solid var(--butter-2); }
+  .buy { display: grid; gap: .7rem; margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+  .price { font-family: var(--display); font-size: 1.5rem; color: var(--wine); display: grid; gap: .2rem; margin-bottom: .4rem; }
+  .price span { font: 300 .9rem var(--sans); color: var(--muted); }
+  .var { border: 0; padding: 0; margin: 0 0 .6rem; }
+  .var legend { font-size: .85rem; color: var(--muted); margin-bottom: .6rem; padding: 0; }
+  .var legend b { color: var(--ink); font-weight: 500; }
+  .var div { display: flex; gap: .6rem; }
+  .var label { display: inline-flex; align-items: center; gap: .55rem; padding: .55rem 1rem .55rem .6rem; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-size: .9rem; }
+  .var label:has(input:checked) { border-color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine); }
+  .var input { position: absolute; opacity: 0; pointer-events: none; }
+  .var label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+  .sw-blanco { background: radial-gradient(circle at 35% 35%, #fff, #e8e3da); }
+  .sw-negro { background: radial-gradient(circle at 35% 35%, #4a4a4a, #0d0d0d); }
+  .full { width: 100%; justify-content: center; }
+  .btn-line { color: var(--wine); }
+  .perks { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .perks li { display: grid; justify-items: center; text-align: center; gap: .35rem; font-size: .76rem; color: var(--muted); padding: .8rem .3rem; background: var(--cream-2); border-radius: 4px; line-height: 1.25; }
+  .perks :global(.icon) { width: 20px; height: 20px; color: var(--wine); }
+  .acc { margin-top: 2rem; border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 1.05rem 0; font-weight: 500; font-size: .95rem; letter-spacing: .04em; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(.icon) { width: 18px; height: 18px; transition: transform .25s; color: var(--wine); }
+  details[open] summary :global(.icon) { transform: rotate(45deg); }
+  details p { padding: 0 0 1.2rem; color: var(--muted); font-weight: 300; font-size: .95rem; }
+  details a { color: var(--wine); }
+  .more { background: var(--cream-2); padding: clamp(3.5rem, 8vw, 5.5rem) 0; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .link { display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; font-weight: 500; color: var(--wine); border-bottom: 1.5px solid var(--butter-2); }
+  .link :global(.icon) { width: 16px; height: 16px; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.3rem; }
+  .sticky-buy { display: none; }
+  @media (max-width: 860px) {
+    .pdp { grid-template-columns: 1fr; padding-top: 1rem; gap: 1.4rem; }
+    .gal { position: relative; top: 0; justify-self: stretch; max-width: none; }
+    .info { padding-top: 0; max-width: none; }
+    .row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem .8rem; }
+    .sticky-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: var(--cream); border-top: 1px solid var(--line); box-shadow: 0 -10px 24px -12px rgba(0,0,0,.2); transform: translateY(110%); transition: transform .3s ease; }
+    .sticky-buy.on { transform: none; }
+    .sticky-buy span { display: grid; min-width: 0; }
+    .sticky-buy b { font-family: var(--display); font-weight: 400; color: var(--wine); font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sticky-buy small { font-size: .75rem; color: var(--muted); }
+    .sticky-buy .btn { padding: .75rem 1.1rem; flex: none; }
+    :global(body:has(.sticky-buy) .float) { display: none; }
+    :global(.ftr) { padding-bottom: 6rem; }
+  }
+</style>

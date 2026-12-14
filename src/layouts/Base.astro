@@ -34,6 +34,7 @@ const path = Astro.url.pathname;
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
   {site.preview && <div class="preview-bar" role="note">Vista previa de Webkom · Logo, fotos y textos tomados de @valmer_sm. Falta confirmar precios y nombres de algunas piezas.</div>}
+  <div class="ann" role="note"><div class="ann-track"><span>Domicilios en Santa Marta</span><span>Envíos a toda Colombia</span><span>Pedidos por WhatsApp</span><span class="dup" aria-hidden="true">Domicilios en Santa Marta</span><span class="dup" aria-hidden="true">Envíos a toda Colombia</span><span class="dup" aria-hidden="true">Pedidos por WhatsApp</span></div></div>
   <header class="hdr">
     <div class="wrap bar">
       <a href="/" class="brand" aria-label="Valmer accesorios, inicio"><Wordmark width={118} sub={false} /></a>
@@ -70,6 +71,12 @@ const path = Astro.url.pathname;
 </body>
 </html>
 <style>
+  .ann { background: var(--wine-3); color: var(--butter); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; overflow: hidden; }
+  .ann-track { display: flex; justify-content: center; gap: 3rem; padding: .5rem 1rem; white-space: nowrap; }
+  .ann-track span + span::before { content: '✦'; margin-right: 3rem; opacity: .6; }
+  .dup { display: none; }
+  @media (max-width: 760px) { .dup { display: inline; } .ann-track { gap: 0; padding-inline: 0; } .ann-track span { padding-right: 1.5rem; } .ann-track span + span::before { margin-right: 1.5rem; } .ann-track { justify-content: flex-start; animation: ann 16s linear infinite; width: max-content; } }
+  @keyframes ann { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   .hdr { position: sticky; top: 0; z-index: 50; background: rgba(250,245,234,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   .bar { display: flex; align-items: center; gap: 2rem; height: 70px; }
   .brand { text-decoration: none; color: var(--wine); margin-right: auto; }

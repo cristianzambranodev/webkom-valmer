@@ -9,12 +9,6 @@ const by = (s: string) => productos.find((p) => p.slug === s)!;
 const nuevos = ['cadena-corazon', 'collar-noir', 'collar-corazon-cristal', 'topos-trebol'].map(by);
 const cuenta = categorias.map((c) => ({ c, n: productos.filter((p) => p.categoria === c).length }));
 const puestos = ['brazalete-trebol', 'pulsera-trebol', 'collar-delfin', 'pulsera-trebol-negro', 'collar-perlas'].map(by);
-const nos = [
-  ['bañarte', 'con tus accesorios puestos.'],
-  ['aplicar perfume', 'directo sobre tus cadenas.'],
-  ['dejar tus anillos', 'tirados en cualquier parte.'],
-  ['salir de casa', 'sin tus accesorios favoritos.'],
-];
 ---
 <Base title="Valmer Accesorios | Collares, aretes y pulseras en Santa Marta" description="Detalles que destacan tu estilo: collares, aretes, pulseras y sets de Valmer. Domicilios en Santa Marta y envíos a toda Colombia. Pide por WhatsApp." image="/productos/cadena-corazon.webp">
   <section class="hero">
@@ -73,17 +67,31 @@ const nos = [
       </div>
     </div>
     <div class="strip" tabindex="0" aria-label="Fotos de piezas puestas">
-      {puestos.map((p) => <a href={p.ig} target="_blank" rel="noopener"><img src={p.foto} alt={p.fotoAlt} width="480" height="600" loading="lazy" /><span>{p.nombre}</span></a>)}
+      {puestos.map((p) => <a href={`/colecciones/${p.slug}/`}><img src={p.foto} alt={p.fotoAlt} width="480" height="600" loading="lazy" /><span>{p.nombre}</span></a>)}
     </div>
   </section>
 
-  <section class="no">
-    <div class="wrap no-in">
-      <div>
-        <h2>Es NO-viembre</h2>
-        <p>Para que tus accesorios te duren más tiempo.</p>
+  <section class="regalo">
+    <div class="wrap regalo-in">
+      <figure><img src="/productos/cadena-corazon.webp" alt="Cadena Corazón puesta sobre una blusa azul" width="480" height="600" loading="lazy" /></figure>
+      <div class="regalo-txt">
+        <p class="eyebrow">Para regalar</p>
+        <h2>Un detalle que lo dice todo, sin decir nada.</h2>
+        <p class="sub">La Cadena Corazón llegó en unidades limitadas. Escríbenos y te contamos cómo hacerla llegar a quien quieras, en Santa Marta o en cualquier ciudad.</p>
+        <div class="regalo-acts">
+          <a class="btn btn-wine" href="/colecciones/cadena-corazon/">Ver la Cadena Corazón</a>
+          <a class="link dark" href="/colecciones/">Más ideas para regalar <Icon name="arrow-right" /></a>
+        </div>
       </div>
-      <ol>{nos.map(([a, b]) => <li><b>NO</b> <span><strong>{a}</strong> {b}</span></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="serv" aria-label="Cómo te atendemos">
+    <div class="wrap serv-in">
+      <div><Icon name="map-pin" /><p><b>Domicilio en Santa Marta</b><span>Te la llevamos a casa.</span></p></div>
+      <div><Icon name="truck" /><p><b>Envíos a toda Colombia</b><span>Te contamos costo y tiempo por chat.</span></p></div>
+      <div><Icon name="message-circle" /><p><b>Atención por WhatsApp</b><span>Te enviamos fotos y precios por chat.</span></p></div>
+      <div><Icon name="sparkles" /><p><b>Piezas exclusivas</b><span>Detalles que destacan tu estilo.</span></p></div>
     </div>
   </section>
 
@@ -136,21 +144,28 @@ const nos = [
   .sub { font-weight: 300; opacity: .8; max-width: 34ch; }
   @media (max-width: 760px) { .team { grid-template-columns: 1fr; } .half img { aspect-ratio: 1; } }
   .puestos { padding-bottom: clamp(3rem, 6vw, 5rem); }
-  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(220px, 26vw, 330px); gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 max(1.25rem, (100% - 1240px) / 2) 1rem; scrollbar-width: thin; }
+  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(220px, 26vw, 330px); gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 max(1.25rem, calc((100vw - 1240px) / 2)) 1rem; scroll-padding-inline: max(1.25rem, calc((100vw - 1240px) / 2)); scrollbar-width: thin; }
   .strip a { scroll-snap-align: start; text-decoration: none; }
   .strip img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; border-radius: 4px; }
   .strip span { display: block; margin-top: .5rem; font-size: .9rem; color: var(--muted); }
   @media (max-width: 600px) { .strip { grid-auto-columns: 62%; } }
-  .no { background: var(--butter); color: var(--wine); padding: clamp(3.5rem, 8vw, 6rem) 0; }
-  .no-in { display: grid; grid-template-columns: .8fr 1.2fr; gap: 2rem 4rem; align-items: start; }
-  .no h2 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
-  .no-in > div p { margin-top: .8rem; }
-  .no ol { list-style: none; margin: 0; padding: 0; }
-  .no li { display: flex; gap: 1rem; align-items: baseline; padding: 1rem 0; border-top: 1.5px solid rgba(75,0,23,.2); font-size: 1.1rem; }
-  .no li:last-child { border-bottom: 1.5px solid rgba(75,0,23,.2); }
-  .no b { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; min-width: 2.6ch; }
-  .no strong { font-weight: 600; }
-  @media (max-width: 760px) { .no-in { grid-template-columns: 1fr; } .no li { font-size: 1rem; } .no b { font-size: 1.6rem; } }
+  .regalo { background: var(--cream-2); padding: clamp(3.5rem, 8vw, 6rem) 0; }
+  .regalo-in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 5rem); align-items: center; }
+  .regalo figure { margin: 0; border-radius: 4px; overflow: hidden; max-width: 460px; }
+  .regalo img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
+  .regalo h2 { font-size: clamp(2rem, 4.4vw, 3.3rem); color: var(--wine); margin: .8rem 0 1.1rem; max-width: 18ch; }
+  .regalo .sub { color: var(--muted); font-weight: 300; max-width: 46ch; }
+  .regalo-acts { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; margin-top: 1.8rem; }
+  @media (max-width: 760px) { .regalo-in { grid-template-columns: 1fr; } .regalo figure { max-width: none; } .regalo img { aspect-ratio: 4/4.2; } }
+  .serv { border-block: 1px solid var(--line); }
+  .serv-in { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .serv-in > div { display: flex; gap: .9rem; align-items: flex-start; padding: 1.8rem 1.4rem; border-left: 1px solid var(--line); }
+  .serv-in > div:first-child { border-left: 0; padding-left: 0; }
+  .serv :global(.icon) { width: 26px; height: 26px; color: var(--gold); margin-top: .1rem; }
+  .serv b { display: block; font-weight: 500; color: var(--wine); }
+  .serv span { font-size: .88rem; color: var(--muted); font-weight: 300; line-height: 1.4; }
+  @media (max-width: 900px) { .serv-in { grid-template-columns: 1fr 1fr; } .serv-in > div { padding: 1.4rem .9rem; } .serv-in > div:nth-child(odd) { border-left: 0; padding-left: 0; } .serv-in > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+  @media (max-width: 480px) { .serv-in { grid-template-columns: 1fr; } .serv-in > div { border-left: 0 !important; padding-left: 0; } .serv-in > div + div { border-top: 1px solid var(--line); } }
   .ig-in { display: grid; grid-template-columns: .9fr 1.1fr; gap: 2rem 4rem; align-items: center; }
   .ig .lead { margin: 1rem 0 1.6rem; }
   .ig .btn { color: var(--wine); }
