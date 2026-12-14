@@ -1,20 +1,23 @@
 // Piezas y fotos tomadas del Instagram de Valmer (@valmer_sm), dic 2026.
 // Nombres: los de sus publicaciones cuando los da; los demás son descriptivos, para que Valmer los ajuste.
 // Sin precios: Valmer los da por chat. Material: solo se indica cuando ella lo dijo.
-export type CatSlug = 'collares' | 'aretes' | 'pulseras-y-anillos';
+import { site } from '../site.config';
+// Con el panel de Webkom, las categorías las crea el negocio, así que el código de categoría es texto libre.
+export type CatSlug = string;
 export type Categoria = { slug: CatSlug; nombre: string; intro: string; portada: string };
-export const categorias: Categoria[] = [
+const categoriasLocales: Categoria[] = [
   { slug: 'collares', nombre: 'Collares', intro: 'Cadenas finas, dijes de trébol, corazones y perlas para llevar todos los días o para regalar.', portada: 'collar-trebol-negro' },
   { slug: 'aretes', nombre: 'Aretes', intro: 'Topos que brillan, argollas con forma y piezas del mar, cada par en su tarjeta Valmer.', portada: 'topos-estrella-mar' },
   { slug: 'pulseras-y-anillos', nombre: 'Pulseras y anillos', intro: 'Brazaletes rígidos, pulseras de brillantes y anillos para combinar entre sí.', portada: 'pulsera-tenis' },
 ];
 export type Producto = {
   slug: string; nombre: string; cat: CatSlug; detalle: string; frase?: string;
-  fotos: { src: string; alt: string }[]; ig: string; etiqueta?: string; variantes?: string[]; nuevo?: boolean;
+  fotos: { src: string; alt: string }[]; ig?: string; etiqueta?: string; variantes?: string[]; nuevo?: boolean;
+  agotado?: boolean; precio?: string;
 };
 const ig = (p: string) => `https://www.instagram.com/valmer_sm/${p}/`;
 const f = (src: string, alt: string) => ({ src, alt });
-export const productos: Producto[] = [
+const productosLocales: Producto[] = [
   // Collares
   { slug: 'collar-corazon-cristal', nombre: 'Collar Corazón de Cristal', cat: 'collares', nuevo: true, detalle: 'Dije de cristal en forma de corazón, en cadena de bolitas dorada.', fotos: [f('collar-corazon-cristal', 'Collar dorado de cadena de bolitas con dije de cristal en forma de corazón sobre tela vino')], ig: ig('p/Dg01UcsT9zc') },
   { slug: 'collar-noir', nombre: 'Collar Noir', cat: 'collares', nuevo: true, detalle: 'Dije de trébol negro con brillantes, en cadena dorada.', frase: 'Un accesorio que habla por sí solo.', fotos: [f('collar-noir', 'Collar con dije de trébol negro puesto sobre una blusa azul')], ig: ig('reel/Dgp49v9Tc6M') },
@@ -43,8 +46,60 @@ export const productos: Producto[] = [
   { slug: 'pulsera-trebol', nombre: 'Pulsera Trébol', cat: 'pulseras-y-anillos', detalle: 'Cadena fina con tréboles.', fotos: [f('pulsera-trebol', 'Pulsera dorada de cadena fina con tréboles en la muñeca')], ig: ig('p/DeFGnWrz9D0') },
   { slug: 'anillo-concha-estrella', nombre: 'Anillo Concha y Estrella', cat: 'pulseras-y-anillos', detalle: 'Anillo abierto con una concha y una estrella de mar.', frase: 'Un pedacito de mar en tus manos.', fotos: [f('anillo-concha-estrella', 'Anillo abierto dorado con concha y estrella de mar en una caja de regalo')], ig: ig('p/De5IwMkTTos') },
 ];
-export const img = (name: string) => `/productos/${name}.webp`;
-export const imgSm = (name: string) => `/productos/${name}-sm.webp`;
-export const catDe = (s: CatSlug) => categorias.find((c) => c.slug === s)!;
+// ── Catálogo desde el panel de Webkom ─────────────────────────────────────────
+// Si hay dirección del panel (variable PANEL_API o site.panelApi), el sitio toma los productos de ahí al construirse.
+// Si no la hay, usa la lista de arriba. Si la hay pero el panel no responde, la construcción falla a propósito:
+// así nunca se publica un catálogo viejo por error (el sitio que ya está en línea sigue igual).
+type FotoPanel = { src: string; sm: string; alt: string };
+type ProductoPanel = {
+  slug: string; nombre: string; cat: string; detalle: string; frase: string | null; etiqueta: string | null;
+  variantes: string[] | null; precio: string | null; ig: string | null; nuevo: boolean; agotado: boolean; fotos: FotoPanel[];
+};
+type CatalogoPanel = { categorias: { slug: string; nombre: string; intro: string; portada: string }[]; productos: ProductoPanel[] };
+
+const panelApi = (process.env.PANEL_API ?? site.panelApi ?? '').trim();
+
+async function leerPanel(url: string): Promise<{ categorias: Categoria[]; productos: Producto[] }> {
+  let ultimo: unknown;
+  for (let intento = 1; intento <= 3; intento++) {
+    try {
+      const r = await fetch(url, { headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error(`respondió ${r.status}`);
+      const d = (await r.json()) as CatalogoPanel;
+      if (!Array.isArray(d.productos) || !Array.isArray(d.categorias)) throw new Error('respuesta sin catálogo');
+      return {
+        categorias: d.categorias.map((c) => ({ slug: c.slug, nombre: c.nombre, intro: c.intro || `${c.nombre} de ${site.name}.`, portada: c.portada })),
+        productos: d.productos.map((p) => ({
+          slug: p.slug, nombre: p.nombre, cat: p.cat, detalle: p.detalle,
+          frase: p.frase ?? undefined, etiqueta: p.etiqueta ?? undefined, variantes: p.variantes ?? undefined,
+          precio: p.precio ?? undefined, ig: p.ig ?? undefined, nuevo: p.nuevo, agotado: p.agotado,
+          fotos: p.fotos.map((f) => ({ src: f.src, alt: f.alt })),
+        })),
+      };
+    } catch (e) {
+      ultimo = e;
+      await new Promise((ok) => setTimeout(ok, 1500 * intento));
+    }
+  }
+  throw new Error(`No se pudo leer el catálogo del panel (${url}): ${ultimo instanceof Error ? ultimo.message : ultimo}`);
+}
+
+const catalogo = panelApi ? await leerPanel(panelApi) : { categorias: categoriasLocales, productos: productosLocales };
+if (panelApi) console.log(`[catálogo] ${catalogo.productos.length} productos desde el panel`);
+export const categorias: Categoria[] = catalogo.categorias;
+export const productos: Producto[] = catalogo.productos;
+
+// Las fotos del panel llegan como dirección completa (con su versión pequeña "-sm"); las locales, como nombre de archivo.
+const esUrl = (s: string) => /^https?:\/\//.test(s);
+export const img = (name: string) => (esUrl(name) ? name : `/productos/${name}.webp`);
+export const imgSm = (name: string) => (esUrl(name) ? name.replace(/(\.\w+)$/, '-sm$1') : `/productos/${name}-sm.webp`);
+export const catDe = (s: CatSlug) => categorias.find((c) => c.slug === s) ?? { slug: s, nombre: 'Otros', intro: '', portada: '' };
 export const urlDe = (p: Producto) => `/colecciones/${p.cat}/${p.slug}/`;
-export const porSlug = (s: string) => productos.find((p) => p.slug === s)!;
+export const porSlug = (s: string) => productos.find((p) => p.slug === s);
+/** Toma los productos pedidos que existan y completa con otros hasta llegar a n (sin repetir). */
+export function elegir(slugs: string[], n: number, filtro: (p: Producto) => boolean = () => true): Producto[] {
+  const pedidos = slugs.map(porSlug).filter((p): p is Producto => !!p && filtro(p));
+  const resto = productos.filter((p) => !pedidos.includes(p) && filtro(p));
+  const extra = productos.filter((p) => !pedidos.includes(p) && !resto.includes(p));
+  return [...pedidos, ...resto, ...extra].slice(0, n);
+}

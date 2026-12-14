@@ -9,4 +9,6 @@ export const site = {
   contactFallback: { label: 'DM de Instagram', href: 'https://ig.me/m/valmer_sm' },
   instagram: 'https://www.instagram.com/valmer_sm/',
   city: 'Santa Marta',
+  /** Catálogo del panel de Webkom. Vacío = usa la lista de src/data/productos.ts. También se puede dar con la variable PANEL_API. */
+  panelApi: '',
 };

@@ -2,7 +2,7 @@
 import { type Producto, imgSm, img, urlDe, catDe } from '../data/productos';
 interface Props { p: Producto; eager?: boolean; showCat?: boolean; }
 const { p, eager = false, showCat = true } = Astro.props;
-const tag = p.etiqueta ?? (p.nuevo ? 'Nuevo' : undefined);
+const tag = p.agotado ? 'Agotado' : p.etiqueta ?? (p.nuevo ? 'Nuevo' : undefined);
 const [a, b] = p.fotos;
 const url = urlDe(p);
 ---
@@ -10,11 +10,12 @@ const url = urlDe(p);
   <div class="media">
     <img class="i1" src={imgSm(a.src)} srcset={`${imgSm(a.src)} 480w, ${img(a.src)} 870w`} sizes="(max-width: 720px) 50vw, (max-width: 1080px) 33vw, 320px" alt={a.alt} width="480" height="600" loading={eager ? 'eager' : 'lazy'} decoding="async" />
     {b && <img class="i2" src={imgSm(b.src)} alt="" width="480" height="600" loading="lazy" decoding="async" aria-hidden="true" />}
-    {tag && <span class="tag">{tag}</span>}
+    {tag && <span class:list={['tag', { off: p.agotado }]}>{tag}</span>}
   </div>
   <div class="txt">
     <h3><a href={url}>{p.nombre}</a></h3>
     {showCat && <p class="cat">{catDe(p.cat).nombre}{p.variantes && ` · ${p.variantes.length} colores`}</p>}
+    {p.precio && <p class="precio">{p.precio}</p>}
   </div>
 </article>
 <style>
@@ -27,6 +28,8 @@ const url = urlDe(p);
     .card:hover .i2 { opacity: 1; }
   }
   .tag { position: absolute; left: .7rem; top: .7rem; font: 500 .58rem/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; background: var(--cream); color: var(--wine); padding: .5rem .6rem; }
+  .tag.off { background: var(--ink, #2a000c); color: var(--cream); }
+  .precio { margin-top: .35rem; font-size: .95rem; color: var(--wine); }
   .txt { padding-top: 1rem; text-align: center; }
   h3 { font-size: 1.42rem; font-weight: 500; line-height: 1.12; }
   h3 a { text-decoration: none; }

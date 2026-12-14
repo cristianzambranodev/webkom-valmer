@@ -9,7 +9,8 @@ export function getStaticPaths() { return productos.map((p) => ({ params: { cat:
 const { p } = Astro.props;
 const c = catDe(p.cat);
 const url = new URL(urlDe(p), site.url).href;
-const msg = (color?: string) => `Hola Valmer, me interesa ${p.nombre}${color ? ` en ${color.toLowerCase()}` : ''}. ¿Me cuentas el precio y si está disponible?`;
+const pregunta = p.agotado ? '¿Me avisas cuándo vuelve a estar disponible?' : p.precio ? '¿Está disponible?' : '¿Me cuentas el precio y si está disponible?';
+const msg = (color?: string) => `Hola Valmer, me interesa ${p.nombre}${color ? ` en ${color.toLowerCase()}` : ''}. ${pregunta}`;
 const otros = productos.filter((x) => x.slug !== p.slug);
 const relacionados = [...otros.filter((x) => x.cat === p.cat), ...otros.filter((x) => x.cat !== p.cat)].slice(0, 4);
 const ld = {
@@ -40,15 +41,15 @@ const crumbsLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', 
           <h1>{p.nombre}</h1>
           <p class="det">{p.detalle}</p>
           {p.frase && <blockquote class="fr"><p>“{p.frase}”</p><cite>Valmer en Instagram</cite></blockquote>}
-          <div class="price"><span class="label label-ink">Precio</span><span>Te lo damos por WhatsApp, con la disponibilidad del momento.</span></div>
+          <div class="price"><span class="label label-ink">Precio</span>{p.precio ? <span class="pv">{p.precio}</span> : <span>Te lo damos por WhatsApp, con la disponibilidad del momento.</span>}{p.agotado && <span class="out">Agotada por ahora. Escríbenos y te avisamos cuando vuelva.</span>}</div>
           {p.variantes && (
             <fieldset class="var">
               <legend><span class="label label-ink">Color</span> <span class="sel" data-sel>{p.variantes[0]}</span></legend>
               <div class="opts">{p.variantes.map((v, i) => <label><input type="radio" name="color" value={v} checked={i === 0} /><span>{v}</span></label>)}</div>
             </fieldset>
           )}
-          <a class="btn btn-wine buy" data-buy data-base={p.nombre} href={waHref(msg(p.variantes?.[0]))} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pedir por WhatsApp</a>
-          <a class="btn btn-line ig" href={p.ig} target="_blank" rel="noopener"><Icon name="instagram" /> Verla en Instagram</a>
+          <a class="btn btn-wine buy" data-buy data-base={p.nombre} data-q={pregunta} href={waHref(msg(p.variantes?.[0]))} target="_blank" rel="noopener"><Icon name="whatsapp" /> {p.agotado ? 'Avisarme cuando vuelva' : 'Pedir por WhatsApp'}</a>
+          {p.ig && <a class="btn btn-line ig" href={p.ig} target="_blank" rel="noopener"><Icon name="instagram" /> Verla en Instagram</a>}
           <ul class="perks">
             <li><Icon name="map-pin" /> Domicilio en Santa Marta</li>
             <li><Icon name="truck" /> Envíos a toda Colombia</li>
@@ -70,7 +71,7 @@ const crumbsLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', 
     </div>
   </section>
   <div class="buybar">
-    <div class="bb-txt"><span class="bb-n">{p.nombre}</span><span class="bb-p">Precio por WhatsApp</span></div>
+    <div class="bb-txt"><span class="bb-n">{p.nombre}</span><span class="bb-p">{p.agotado ? 'Agotada por ahora' : p.precio ?? 'Precio por WhatsApp'}</span></div>
     <a class="btn btn-wine" data-buy data-base={p.nombre} href={waHref(msg(p.variantes?.[0]))} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pedir</a>
   </div>
 </Base>
@@ -81,7 +82,8 @@ const crumbsLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', 
   document.querySelectorAll<HTMLInputElement>('input[name="color"]').forEach((r) => r.addEventListener('change', () => {
     const v = r.value;
     const sel = document.querySelector('[data-sel]'); if (sel) sel.textContent = v;
-    const text = `Hola Valmer, me interesa ${base} en ${v.toLowerCase()}. ¿Me cuentas el precio y si está disponible?`;
+    const q = document.querySelector<HTMLElement>('[data-buy]')?.dataset.q ?? '';
+    const text = `Hola Valmer, me interesa ${base} en ${v.toLowerCase()}. ${q}`;
     document.querySelectorAll<HTMLAnchorElement>('[data-buy]').forEach((a) => { a.href = `${wa}?text=${encodeURIComponent(text)}`; });
   }));
   const bar = document.querySelector('.buybar');
@@ -110,6 +112,8 @@ const crumbsLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', 
   .fr p { font-family: var(--display); font-style: italic; font-size: 1.45rem; line-height: 1.25; color: var(--wine); }
   .fr cite { display: block; margin-top: .5rem; font: 400 .66rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-style: normal; }
   .price { display: grid; gap: .5rem; margin: 2rem 0 0; padding: 1.3rem 0; border-block: 1px solid var(--line); font-size: .96rem; }
+  .pv { font-family: var(--display); font-size: 1.6rem; color: var(--wine); }
+  .out { color: var(--wine); font-weight: 500; }
   .var { border: 0; margin: 1.5rem 0 0; padding: 0; }
   .var legend { padding: 0; display: flex; gap: .7rem; align-items: baseline; }
   .sel { font-size: .95rem; color: var(--ink); }

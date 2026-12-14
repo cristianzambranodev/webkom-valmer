@@ -2,14 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { categorias, productos, porSlug, img, imgSm, urlDe } from '../data/productos';
+import { categorias, productos, porSlug, elegir, img, imgSm, urlDe } from '../data/productos';
 import { waHref } from '../lib/contact';
 import { site } from '../site.config';
-const nuevos = ['collar-corazon-cristal', 'collar-noir', 'topos-trebol', 'brazaletes-dorados'].map(porSlug);
-const regalar = ['cadena-corazon-liso', 'argollas-flor', 'set-tortuga', 'argollas-trenzadas'].map(porSlug);
-const ig = ['collar-delfin', 'argollas-onda', 'collar-corazon-azul', 'aretes-tortuga', 'collar-perlas-corazon'].map(porSlug);
-const hero = porSlug('collar-trebol-blanco');
-const braz = porSlug('brazalete-trebol');
+// Las piezas destacadas se toman del catálogo; si alguna ya no está, se completa con otras.
+const nuevos = elegir(['collar-corazon-cristal', 'collar-noir', 'topos-trebol', 'brazaletes-dorados'], 4, (p) => !!p.nuevo && !p.agotado);
+const regalar = elegir(['cadena-corazon-liso', 'argollas-flor', 'set-tortuga', 'argollas-trenzadas'], 4, (p) => !nuevos.includes(p) && !p.agotado);
+const ig = elegir(['collar-delfin', 'argollas-onda', 'collar-corazon-azul', 'aretes-tortuga', 'collar-perlas-corazon'], 5, (p) => !!p.ig);
+const hero = porSlug('collar-trebol-blanco') ?? productos[0];
+const braz = porSlug('brazalete-trebol') ?? productos.find((p) => p.cat === 'pulseras-y-anillos') ?? productos[0];
 const cuenta = (c: string) => productos.filter((p) => p.cat === c).length;
 ---
 <Base title="Valmer Accesorios | Collares, aretes y pulseras en Santa Marta" description="Accesorios dorados en Santa Marta: collares, aretes, pulseras y anillos. Pide por WhatsApp, con domicilio en la ciudad y envíos a toda Colombia." image={img('collar-trebol-blanco')}>
@@ -61,7 +62,7 @@ const cuenta = (c: string) => productos.filter((p) => p.cat === c).length;
         <p class="e-lead">Detalles dorados, pequeños toques de negro. Mezcla brazaletes, anillos y pulseras hasta que el look sea tuyo.</p>
         <a class="mini" href={urlDe(braz)}>
           <img src={imgSm(braz.fotos[0].src)} alt="" width="480" height="600" loading="lazy" />
-          <span><span class="mini-q">{braz.frase}</span><span class="mini-n">{braz.nombre}</span><span class="mini-l">Ver pieza <Icon name="arrow" /></span></span>
+          <span>{braz.frase && <span class="mini-q">{braz.frase}</span>}<span class="mini-n">{braz.nombre}</span><span class="mini-l">Ver pieza <Icon name="arrow" /></span></span>
         </a>
         <a class="btn btn-ghost-light" href="/colecciones/pulseras-y-anillos/">Pulseras y anillos</a>
       </div>
@@ -99,7 +100,7 @@ const cuenta = (c: string) => productos.filter((p) => p.cat === c).length;
       <p class="lead">Más de 7.000 personas ya nos siguen. Ahí ves primero lo que llega y cómo se ve puesto.</p>
     </div>
     <div class="ig-row">
-      {ig.map((p) => <a href={p.ig} target="_blank" rel="noopener" aria-label={`${p.nombre} en Instagram`}><img src={imgSm(p.fotos[0].src)} alt={p.fotos[0].alt} width="480" height="600" loading="lazy" /><span class="ig-ov"><Icon name="instagram" /></span></a>)}
+      {ig.map((p) => <a href={p.ig ?? site.instagram} target="_blank" rel="noopener" aria-label={`${p.nombre} en Instagram`}><img src={imgSm(p.fotos[0].src)} alt={p.fotos[0].alt} width="480" height="600" loading="lazy" /><span class="ig-ov"><Icon name="instagram" /></span></a>)}
     </div>
     <div class="wrap center"><a class="btn btn-line ig-btn" href={site.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> Seguir en Instagram</a></div>
   </section>
