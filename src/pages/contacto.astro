@@ -25,6 +25,7 @@ import { productos, img } from '../data/productos';
           <datalist id="piezas">{productos.map((p) => <option value={p.nombre} />)}</datalist>
         </label>
         <label><span>Mensaje <i>(opcional)</i></span><textarea data-label="Mensaje" name="mensaje" rows="4" placeholder="¿Es para regalar? ¿Buscas algo en especial?"></textarea></label>
+        <label class="consent"><input type="checkbox" required /> <span>Autorizo el tratamiento de mis datos según la <a href="/tratamiento-de-datos/">política de tratamiento de datos</a>.</span></label>
         <button class="btn btn-wine" type="submit"><Icon name="whatsapp" /> Enviar por WhatsApp</button>
         <p class="status" data-status role="status" aria-live="polite"></p>
       </form>
@@ -68,4 +69,10 @@ import { productos, img } from '../data/productos';
   .row strong { font-weight: 500; }
   .row small { font-size: .86rem; color: var(--muted); }
   a.row:hover strong { color: var(--wine); }
+
+  .consent { display: grid !important; grid-template-columns: auto 1fr; gap: .7rem; align-items: start; font-size: .88rem; font-weight: 400; text-transform: none; letter-spacing: 0; line-height: 1.5; }
+  .consent input { width: 18px !important; height: 18px; margin: .15rem 0 0; padding: 0; accent-color: var(--wine); }
+  .consent a { text-decoration: underline; text-underline-offset: 2px; }
+  .form .consent span { font: 350 .88rem/1.55 var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .form .consent a { color: var(--wine); }
 </style>

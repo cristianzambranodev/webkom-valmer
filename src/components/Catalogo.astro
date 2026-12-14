@@ -24,6 +24,7 @@ const tabs = [{ href: '/colecciones/', label: 'Todo', n: productos.length, on: !
 <section class="list">
   <div class="wrap">
     <p class="count">{items.length} piezas · Precio y disponibilidad por WhatsApp</p>
+    <h2 class="sr">Piezas</h2>
     <div class="grid-p">{items.map((p, i) => <ProductCard p={p} eager={i < 4} showCat={!active} />)}</div>
   </div>
 </section>
