@@ -13,6 +13,6 @@
     "@fontsource-variable/jost": "^5.0.0",
     "lucide-static": "^1.91.0",
     "simple-icons": "^16.41.0",
-    "@fontsource/gloock": "^5.3.0"
+    "@fontsource-variable/cormorant": "^5.2.0"
   }
 }

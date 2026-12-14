@@ -1,175 +1,202 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
-import { productos, categorias } from '../data/productos';
+import ProductCard from '../components/ProductCard.astro';
+import { categorias, productos, porSlug, img, imgSm, urlDe } from '../data/productos';
 import { waHref } from '../lib/contact';
 import { site } from '../site.config';
-const by = (s: string) => productos.find((p) => p.slug === s)!;
-const nuevos = ['cadena-corazon', 'collar-noir', 'collar-corazon-cristal', 'topos-trebol'].map(by);
-const cuenta = categorias.map((c) => ({ c, n: productos.filter((p) => p.categoria === c).length }));
-const puestos = ['brazalete-trebol', 'pulsera-trebol', 'collar-delfin', 'pulsera-trebol-negro', 'collar-perlas'].map(by);
+const nuevos = ['collar-corazon-cristal', 'collar-noir', 'topos-trebol', 'brazaletes-dorados'].map(porSlug);
+const regalar = ['cadena-corazon-liso', 'argollas-flor', 'set-tortuga', 'argollas-trenzadas'].map(porSlug);
+const ig = ['collar-delfin', 'argollas-onda', 'collar-corazon-azul', 'aretes-tortuga', 'collar-perlas-corazon'].map(porSlug);
+const hero = porSlug('collar-trebol-blanco');
+const braz = porSlug('brazalete-trebol');
+const cuenta = (c: string) => productos.filter((p) => p.cat === c).length;
 ---
-<Base title="Valmer Accesorios | Collares, aretes y pulseras en Santa Marta" description="Detalles que destacan tu estilo: collares, aretes, pulseras y sets de Valmer. Domicilios en Santa Marta y envíos a toda Colombia. Pide por WhatsApp." image="/productos/cadena-corazon.webp">
+<Base title="Valmer Accesorios | Collares, aretes y pulseras en Santa Marta" description="Accesorios dorados en Santa Marta: collares, aretes, pulseras y anillos. Pide por WhatsApp, con domicilio en la ciudad y envíos a toda Colombia." image={img('collar-trebol-blanco')}>
   <section class="hero">
-    <div class="hero-in">
-      <div class="copy">
-        <h1>Detalles que destacan tu estilo.</h1>
-        <ul class="bio">
-          <li><Icon name="sparkles" /> Prendas exclusivas</li>
-          <li><Icon name="map-pin" /> Santa Marta, con domicilio</li>
-          <li><Icon name="package" /> Envíos a todo el país</li>
-        </ul>
-        <div class="actions">
-          <a class="btn btn-gold" href={waHref('Hola Valmer, quiero ver el catálogo')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pregunta por el catálogo</a>
-          <a class="link" href="/colecciones/">Ver la vitrina <Icon name="arrow-right" /></a>
+    <div class="h-txt">
+      <div class="h-in">
+        <p class="label">Accesorios · Santa Marta</p>
+        <h1>Detalles que <em>destacan</em> tu estilo</h1>
+        <p class="h-lead">Collares, aretes y pulseras doradas para todos los días, para salir de noche y para regalar. Los pides por WhatsApp y te llegan a casa.</p>
+        <div class="h-cta">
+          <a class="btn btn-butter" href="/colecciones/">Ver la vitrina</a>
+          <a class="btn btn-ghost-light" href={waHref('Hola Valmer, quiero ver el catálogo')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pedir por WhatsApp</a>
         </div>
       </div>
-      <div class="mosaic">
-        <img class="m1" src="/productos/cadena-corazon.webp" alt="Cadena Corazón puesta, sobre una blusa azul" width="480" height="600" fetchpriority="high" />
-        <img class="m2" src="/productos/aretes-tortuga.webp" alt="Aretes de tortuga en la tarjeta de Valmer" width="480" height="600" />
-        <img class="m3" src="/productos/topos-trebol.webp" alt="Topos Trébol puestos" width="480" height="600" />
-      </div>
+      <ul class="h-serv">
+        <li>Domicilios en Santa Marta</li><li>Envíos a toda Colombia</li>
+      </ul>
+    </div>
+    <a class="h-img" href={urlDe(hero)}>
+      <img src={img(hero.fotos[0].src)} alt={hero.fotos[0].alt} width="870" height="1088" fetchpriority="high" />
+      <span class="h-cap"><span>{hero.nombre}</span><Icon name="arrow" /></span>
+    </a>
+  </section>
+
+  <section class="section cats-sec">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="label">Compra por categoría</p><h2>Encuentra tu <em>detalle</em></h2></div><a class="link" href="/colecciones/">Toda la vitrina <Icon name="arrow" /></a></div>
+    </div>
+    <div class="cats">
+      {categorias.map((c) => (
+        <a class="cat" href={`/colecciones/${c.slug}/`}>
+          <img src={imgSm(c.portada)} srcset={`${imgSm(c.portada)} 480w, ${img(c.portada)} 870w`} sizes="(max-width: 760px) 78vw, 33vw" alt="" width="480" height="600" loading="lazy" />
+          <span class="cat-t"><span class="cat-n">{c.nombre}</span><span class="cat-c">{cuenta(c.slug)} piezas</span></span>
+        </a>
+      ))}
     </div>
   </section>
 
-  <nav class="cats" aria-label="Categorías">
-    <div class="wrap cats-in">
-      {cuenta.map(({ c, n }) => <a href={`/colecciones/#${c.toLowerCase()}`}>{c}<sup>{n}</sup></a>)}
+  <section class="section pt0">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="label">Lo nuevo</p><h2>Recién <em>llegados</em></h2></div><a class="link" href="/colecciones/">Ver todo <Icon name="arrow" /></a></div>
+      <div class="grid-p">{nuevos.map((p) => <ProductCard p={p} />)}</div>
     </div>
-  </nav>
+  </section>
+
+  <section class="edit">
+    <div class="wrap edit-in">
+      <figure class="e-img"><img src={img('look-trebol-negro')} alt="Mano con anillo de trébol negro y brazalete dorado sobre un libro abierto" width="870" height="1088" loading="lazy" /></figure>
+      <div class="e-txt">
+        <p class="label">Cómo lo llevamos</p>
+        <h2>Una combinación que habla <em>por sí sola</em></h2>
+        <p class="e-lead">Detalles dorados, pequeños toques de negro. Mezcla brazaletes, anillos y pulseras hasta que el look sea tuyo.</p>
+        <a class="mini" href={urlDe(braz)}>
+          <img src={imgSm(braz.fotos[0].src)} alt="" width="480" height="600" loading="lazy" />
+          <span><span class="mini-q">{braz.frase}</span><span class="mini-n">{braz.nombre}</span><span class="mini-l">Ver pieza <Icon name="arrow" /></span></span>
+        </a>
+        <a class="btn btn-ghost-light" href="/colecciones/pulseras-y-anillos/">Pulseras y anillos</a>
+      </div>
+    </div>
+  </section>
 
   <section class="section">
     <div class="wrap">
-      <div class="head">
-        <h2 class="title">Lo nuevo de diciembre</h2>
-        <a class="link dark" href="/colecciones/">Toda la vitrina <Icon name="arrow-right" /></a>
-      </div>
-      <div class="row">{nuevos.map((p, i) => <ProductCard p={p} eager={i < 2} />)}</div>
+      <div class="sec-head"><div><p class="label">Favoritos</p><h2>Detalles para <em>regalar</em></h2></div><a class="link" href="/colecciones/">Ver todo <Icon name="arrow" /></a></div>
+      <div class="grid-p">{regalar.map((p) => <ProductCard p={p} />)}</div>
     </div>
   </section>
 
-  <section class="team">
-    <div class="half blanco">
-      <img src="/productos/brazalete-trebol.webp" alt="Brazalete Trébol blanco con brillantes, en la muñeca" width="480" height="600" loading="lazy" />
-    </div>
-    <div class="half negro">
-      <p class="q">¿Team Blanco<br />o Team Negro?</p>
-      <p class="sub">Nuestros brazaletes de trébol elevan cualquier outfit básico. Brillan hermoso y combinan con todo.</p>
-      <a class="btn btn-gold" href={waHref('Hola Valmer, quiero apartar un Brazalete Trébol')} target="_blank" rel="noopener">Apartar el mío</a>
+  <section class="pack">
+    <div class="wrap pack-in">
+      <div class="p-txt">
+        <p class="label">En cada pedido</p>
+        <h2>Llega en su tarjeta <em>Valmer</em></h2>
+        <p class="lead">Tus piezas van en su tarjeta de la marca, listas para estrenar o para regalar. Escoges, nos escribes y te contamos cómo te llega.</p>
+        <ul class="p-list">
+          <li><Icon name="map-pin" /><span><b>Domicilios en Santa Marta</b>Te lo llevamos a la puerta.</span></li>
+          <li><Icon name="truck" /><span><b>Envíos a toda Colombia</b>Costo y tiempo de envío por chat.</span></li>
+          <li><Icon name="message-circle" /><span><b>Atención por WhatsApp o DM</b>Te mandamos fotos, precios y medios de pago.</span></li>
+        </ul>
+        <a class="link" href="/como-comprar/">Cómo comprar <Icon name="arrow" /></a>
+      </div>
+      <figure class="p-img"><img src={img('topos-conchas-estrellas')} alt="Topos dorados de concha y estrella de mar en tarjetas Valmer" width="599" height="749" loading="lazy" /></figure>
     </div>
   </section>
 
-  <section class="section puestos">
-    <div class="wrap">
-      <div class="head">
-        <h2 class="title">Porque nos encanta verlos puestos</h2>
-      </div>
+  <section class="section igs">
+    <div class="wrap center">
+      <p class="label">Instagram</p>
+      <h2 class="ig-h"><a href={site.instagram} target="_blank" rel="noopener">@valmer_sm</a></h2>
+      <p class="lead">Más de 7.000 personas ya nos siguen. Ahí ves primero lo que llega y cómo se ve puesto.</p>
     </div>
-    <div class="strip" tabindex="0" aria-label="Fotos de piezas puestas">
-      {puestos.map((p) => <a href={`/colecciones/${p.slug}/`}><img src={p.foto} alt={p.fotoAlt} width="480" height="600" loading="lazy" /><span>{p.nombre}</span></a>)}
+    <div class="ig-row">
+      {ig.map((p) => <a href={p.ig} target="_blank" rel="noopener" aria-label={`${p.nombre} en Instagram`}><img src={imgSm(p.fotos[0].src)} alt={p.fotos[0].alt} width="480" height="600" loading="lazy" /><span class="ig-ov"><Icon name="instagram" /></span></a>)}
     </div>
-  </section>
-
-  <section class="regalo">
-    <div class="wrap regalo-in">
-      <figure><img src="/productos/cadena-corazon.webp" alt="Cadena Corazón puesta sobre una blusa azul" width="480" height="600" loading="lazy" /></figure>
-      <div class="regalo-txt">
-        <p class="eyebrow">Para regalar</p>
-        <h2>Un detalle que lo dice todo, sin decir nada.</h2>
-        <p class="sub">La Cadena Corazón llegó en unidades limitadas. Escríbenos y te contamos cómo hacerla llegar a quien quieras, en Santa Marta o en cualquier ciudad.</p>
-        <div class="regalo-acts">
-          <a class="btn btn-wine" href="/colecciones/cadena-corazon/">Ver la Cadena Corazón</a>
-          <a class="link dark" href="/colecciones/">Más ideas para regalar <Icon name="arrow-right" /></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="serv" aria-label="Cómo te atendemos">
-    <div class="wrap serv-in">
-      <div><Icon name="map-pin" /><p><b>Domicilio en Santa Marta</b><span>Te la llevamos a casa.</span></p></div>
-      <div><Icon name="truck" /><p><b>Envíos a toda Colombia</b><span>Te contamos costo y tiempo por chat.</span></p></div>
-      <div><Icon name="message-circle" /><p><b>Atención por WhatsApp</b><span>Te enviamos fotos y precios por chat.</span></p></div>
-      <div><Icon name="sparkles" /><p><b>Piezas exclusivas</b><span>Detalles que destacan tu estilo.</span></p></div>
-    </div>
-  </section>
-
-  <section class="section ig">
-    <div class="wrap ig-in">
-      <div>
-        <h2 class="title">Más de 7.000 personas ya nos siguen</h2>
-        <p class="lead">Novedades, piezas puestas y lo que llega cada semana, primero en Instagram.</p>
-        <a class="btn btn-line" href={site.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> @valmer_sm</a>
-      </div>
-      <div class="feed">
-        {['set-tortuga', 'argollas-colores', 'topos-concha-estrella', 'brazaletes-dorados'].map(by).map((p) => <a href={p.ig} target="_blank" rel="noopener" aria-label={`${p.nombre} en Instagram`}><img src={p.foto} alt="" width="480" height="600" loading="lazy" /></a>)}
-      </div>
-    </div>
+    <div class="wrap center"><a class="btn btn-line ig-btn" href={site.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> Seguir en Instagram</a></div>
   </section>
 </Base>
 <style>
-  .hero { background: var(--wine); color: var(--cream); }
-  .hero-in { width: var(--wrap); margin-inline: auto; display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
-  h1 { font-size: clamp(2.7rem, 6.8vw, 5.6rem); color: var(--butter); }
-  .bio { list-style: none; margin: 1.8rem 0 0; padding: 0; display: grid; gap: .55rem; font-weight: 300; }
-  .bio li { display: flex; align-items: center; gap: .7rem; }
-  .bio :global(.icon) { width: 18px; height: 18px; color: var(--butter); }
-  .actions { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; margin-top: 2.2rem; }
-  .link { display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; font-weight: 500; border-bottom: 1.5px solid rgba(240,223,160,.5); padding-bottom: 2px; }
-  .link.dark { color: var(--wine); border-color: var(--butter-2); }
-  .link :global(.icon) { width: 16px; height: 16px; }
-  .mosaic { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; gap: .7rem; }
-  .mosaic img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
-  .m1 { grid-row: span 2; aspect-ratio: 4/5.3; }
-  .m2, .m3 { aspect-ratio: auto; }
+  /* Portada */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: min(calc(100svh - var(--hdr) - 2.3rem), 820px); background: var(--wine); }
+  .h-txt { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(3rem, 6vw, 5.5rem) clamp(1.5rem, 6vw, 6rem) 2.2rem; color: var(--cream); }
+  .h-in { margin-block: auto; max-width: 560px; }
+  .h-txt .label { color: var(--gold-l); }
+  h1 { color: var(--cream); font-size: clamp(3.1rem, 6.4vw, 6.2rem); line-height: .98; margin: 1.4rem 0 1.5rem; font-weight: 450; }
+  h1 em { color: var(--butter); }
+  .h-lead { font-size: 1.05rem; color: rgba(251,247,240,.78); max-width: 42ch; }
+  .h-cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.3rem; }
+  .h-serv { list-style: none; margin: 3rem 0 0; padding: 1.3rem 0 0; border-top: 1px solid rgba(236,217,162,.18); display: flex; gap: 2.2rem; font: 400 .66rem/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: rgba(251,247,240,.62); }
+  .h-img { position: relative; display: block; overflow: hidden; }
+  .h-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+  .h-img:hover img { transform: scale(1.03); }
+  .h-cap { position: absolute; left: 1.4rem; bottom: 1.4rem; display: inline-flex; align-items: center; gap: .7rem; background: var(--cream); color: var(--wine); padding: .8rem 1rem; font: 500 .66rem/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; }
+  .h-cap :global(.icon) { width: 14px; height: 14px; }
   @media (max-width: 860px) {
-    .hero-in { grid-template-columns: 1fr; padding-top: 1.2rem; }
-    .mosaic { order: -1; grid-template-columns: 1.4fr 1fr; }
-    .m1 { aspect-ratio: 4/4.6; }
+    .hero { grid-template-columns: 1fr; min-height: 0; }
+    .h-img { order: -1; aspect-ratio: 4 / 4.4; }
+    .h-txt { padding: 2.6rem 1.25rem 1.8rem; }
+    h1 { margin: 1rem 0 1.1rem; }
+    .h-cta .btn { flex: 1 1 100%; }
+    .h-serv { margin-top: 2.4rem; gap: 1.2rem; flex-wrap: wrap; font-size: .58rem; }
   }
-  .cats { background: var(--wine-3); }
-  .cats-in { display: flex; gap: .4rem 2.2rem; flex-wrap: wrap; justify-content: center; padding: 1rem 0; }
-  .cats a { color: var(--cream); text-decoration: none; font-family: var(--display); font-size: 1.35rem; }
-  .cats a:hover { color: var(--butter); }
-  .cats sup { font: 500 .7rem var(--sans); color: var(--butter); margin-left: .2rem; }
-  @media (max-width: 600px) { .cats-in { gap: .2rem 1.4rem; } .cats a { font-size: 1.15rem; } }
-  .head { display: flex; justify-content: space-between; align-items: end; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 2rem; }
-  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.3rem; }
-  @media (max-width: 860px) { .row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem .8rem; } }
-  .team { display: grid; grid-template-columns: 1fr 1fr; }
-  .half img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4/5; max-height: 640px; }
-  .negro { background: #111; color: #fff; display: grid; align-content: center; justify-items: start; gap: 1.2rem; padding: clamp(2.5rem, 6vw, 5rem); }
-  .q { font-family: var(--display); font-size: clamp(2.3rem, 5vw, 4rem); line-height: 1.02; }
-  .sub { font-weight: 300; opacity: .8; max-width: 34ch; }
-  @media (max-width: 760px) { .team { grid-template-columns: 1fr; } .half img { aspect-ratio: 1; } }
-  .puestos { padding-bottom: clamp(3rem, 6vw, 5rem); }
-  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(220px, 26vw, 330px); gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 max(1.25rem, calc((100vw - 1240px) / 2)) 1rem; scroll-padding-inline: max(1.25rem, calc((100vw - 1240px) / 2)); scrollbar-width: thin; }
-  .strip a { scroll-snap-align: start; text-decoration: none; }
-  .strip img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; border-radius: 4px; }
-  .strip span { display: block; margin-top: .5rem; font-size: .9rem; color: var(--muted); }
-  @media (max-width: 600px) { .strip { grid-auto-columns: 62%; } }
-  .regalo { background: var(--cream-2); padding: clamp(3.5rem, 8vw, 6rem) 0; }
-  .regalo-in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 5rem); align-items: center; }
-  .regalo figure { margin: 0; border-radius: 4px; overflow: hidden; max-width: 460px; }
-  .regalo img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
-  .regalo h2 { font-size: clamp(2rem, 4.4vw, 3.3rem); color: var(--wine); margin: .8rem 0 1.1rem; max-width: 18ch; }
-  .regalo .sub { color: var(--muted); font-weight: 300; max-width: 46ch; }
-  .regalo-acts { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; margin-top: 1.8rem; }
-  @media (max-width: 760px) { .regalo-in { grid-template-columns: 1fr; } .regalo figure { max-width: none; } .regalo img { aspect-ratio: 4/4.2; } }
-  .serv { border-block: 1px solid var(--line); }
-  .serv-in { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .serv-in > div { display: flex; gap: .9rem; align-items: flex-start; padding: 1.8rem 1.4rem; border-left: 1px solid var(--line); }
-  .serv-in > div:first-child { border-left: 0; padding-left: 0; }
-  .serv :global(.icon) { width: 26px; height: 26px; color: var(--gold); margin-top: .1rem; }
-  .serv b { display: block; font-weight: 500; color: var(--wine); }
-  .serv span { font-size: .88rem; color: var(--muted); font-weight: 300; line-height: 1.4; }
-  @media (max-width: 900px) { .serv-in { grid-template-columns: 1fr 1fr; } .serv-in > div { padding: 1.4rem .9rem; } .serv-in > div:nth-child(odd) { border-left: 0; padding-left: 0; } .serv-in > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
-  @media (max-width: 480px) { .serv-in { grid-template-columns: 1fr; } .serv-in > div { border-left: 0 !important; padding-left: 0; } .serv-in > div + div { border-top: 1px solid var(--line); } }
-  .ig-in { display: grid; grid-template-columns: .9fr 1.1fr; gap: 2rem 4rem; align-items: center; }
-  .ig .lead { margin: 1rem 0 1.6rem; }
-  .ig .btn { color: var(--wine); }
-  .feed { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
-  .feed img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
-  @media (max-width: 760px) { .ig-in { grid-template-columns: 1fr; } }
+
+  /* Categorías */
+  .cats { width: var(--wrap); margin-inline: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .cat { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; color: var(--cream); text-decoration: none; }
+  .cat img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .cat::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(30,4,10,.72)); }
+  .cat:hover img { transform: scale(1.04); }
+  .cat-t { position: absolute; z-index: 1; left: 1.6rem; right: 1.6rem; bottom: 1.5rem; display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+  .cat-n { font-family: var(--display); font-weight: 500; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1; }
+  .cat-c { font: 400 .64rem/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; opacity: .85; padding-bottom: .35rem; white-space: nowrap; }
+  @media (max-width: 760px) {
+    .cats { width: auto; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 1.25rem; gap: .75rem; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat { flex: 0 0 76%; scroll-snap-align: center; }
+  }
+  .pt0 { padding-top: 0; }
+
+  /* Editorial */
+  .edit { background: var(--wine-3); color: var(--cream); padding: clamp(4rem, 9vw, 7rem) 0; }
+  .edit-in { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: center; }
+  .e-img { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; }
+  .e-img img { width: 100%; height: 100%; object-fit: cover; }
+  .e-txt { max-width: 470px; }
+  .e-txt .label { color: var(--gold-l); }
+  .e-txt h2 { color: var(--cream); font-size: clamp(2.3rem, 4.6vw, 3.8rem); margin: 1rem 0 1.2rem; font-weight: 450; }
+  .e-txt h2 em { color: var(--butter); }
+  .e-lead { color: rgba(251,247,240,.75); }
+  .mini { display: grid; grid-template-columns: 96px 1fr; gap: 1.2rem; align-items: center; margin: 2.2rem 0; padding: 1rem; border: 1px solid rgba(236,217,162,.2); text-decoration: none; color: var(--cream); transition: border-color .3s; }
+  .mini:hover { border-color: var(--butter); }
+  .mini img { width: 96px; height: 120px; object-fit: cover; }
+  .mini > span { display: grid; gap: .35rem; }
+  .mini-q { font-family: var(--display); font-style: italic; font-size: 1.35rem; line-height: 1.15; color: var(--butter); }
+  .mini-n { font-size: .92rem; }
+  .mini-l { display: inline-flex; align-items: center; gap: .4rem; font: 500 .62rem/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-l); margin-top: .3rem; }
+  .mini-l :global(.icon) { width: 13px; height: 13px; }
+  @media (max-width: 860px) { .edit-in { grid-template-columns: 1fr; } .e-img { aspect-ratio: 1 / 1; } .e-txt .btn { width: 100%; } }
+
+  /* Empaque */
+  .pack { background: var(--cream-2); padding: clamp(4rem, 9vw, 7rem) 0; }
+  .pack-in { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: center; }
+  .p-txt h2 { font-size: clamp(2.3rem, 4.6vw, 3.8rem); margin: 1rem 0 1.2rem; }
+  .p-list { list-style: none; margin: 2.2rem 0 2.4rem; padding: 0; border-top: 1px solid var(--line); }
+  .p-list li { display: flex; gap: 1.1rem; align-items: start; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+  .p-list :global(.icon) { width: 20px; height: 20px; color: var(--gold); margin-top: .2rem; }
+  .p-list span { display: grid; gap: .1rem; color: var(--muted); font-size: .95rem; }
+  .p-list b { font-weight: 500; color: var(--ink); }
+  .p-img { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; }
+  .p-img img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 860px) { .pack-in { grid-template-columns: 1fr; } .p-img { order: -1; aspect-ratio: 1 / 1; } }
+
+  /* Instagram */
+  .igs .lead { margin: 1rem auto 0; }
+  .center { text-align: center; }
+  .ig-h { font-size: clamp(2.6rem, 6vw, 4.4rem); margin-top: .6rem; font-style: italic; font-weight: 400; }
+  .ig-h a { text-decoration: none; }
+  .ig-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; margin: 2.8rem 0; padding: 0 .5rem; }
+  .ig-row a { position: relative; aspect-ratio: 4 / 5; overflow: hidden; display: block; }
+  .ig-row img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s; }
+  .ig-ov { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(42,0,12,.35); color: var(--cream); opacity: 0; transition: opacity .3s; }
+  .ig-ov :global(.icon) { width: 26px; height: 26px; }
+  .ig-row a:hover .ig-ov { opacity: 1; }
+  .ig-row a:hover img { transform: scale(1.04); }
+  @media (max-width: 760px) {
+    .ig-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 1.25rem; }
+    .ig-row::-webkit-scrollbar { display: none; }
+    .ig-row a { flex: 0 0 44%; scroll-snap-align: start; }
+    .ig-btn { width: 100%; }
+  }
 </style>

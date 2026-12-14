@@ -1,0 +1,11 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Catalogo from '../../../components/Catalogo.astro';
+import { productos, categorias, img } from '../../../data/productos';
+export function getStaticPaths() { return categorias.map((c) => ({ params: { cat: c.slug }, props: { c } })); }
+const { c } = Astro.props;
+const items = productos.filter((p) => p.cat === c.slug);
+---
+<Base title={`${c.nombre} | Valmer Accesorios`} description={`${c.nombre} dorados de Valmer en Santa Marta. ${c.intro} Pídelos por WhatsApp.`} image={img(c.portada)}>
+  <Catalogo h1={c.nombre} intro={c.intro} items={items} active={c.slug} crumb={c.nombre} />
+</Base>

@@ -1,0 +1,59 @@
+---
+import ProductCard from './ProductCard.astro';
+import Icon from './Icon.astro';
+import { categorias, productos, type Producto } from '../data/productos';
+import { waHref } from '../lib/contact';
+interface Props { h1: string; intro: string; items: Producto[]; active?: string; crumb?: string; }
+const { h1, intro, items, active, crumb } = Astro.props;
+const tabs = [{ href: '/colecciones/', label: 'Todo', n: productos.length, on: !active }, ...categorias.map((c) => ({ href: `/colecciones/${c.slug}/`, label: c.nombre, n: productos.filter((p) => p.cat === c.slug).length, on: active === c.slug }))];
+---
+<section class="phead">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span>{crumb ? <><a href="/colecciones/">Vitrina</a><span aria-hidden="true">/</span><span>{crumb}</span></> : <span>Vitrina</span>}</nav>
+    <div class="ph-row">
+      <h1 set:html={h1} />
+      <p class="lead">{intro}</p>
+    </div>
+  </div>
+</section>
+<div class="tabs-bar">
+  <nav class="wrap tabs" aria-label="Categorías">
+    {tabs.map((t) => <a href={t.href} aria-current={t.on ? 'page' : undefined}>{t.label}<sup>{t.n}</sup></a>)}
+  </nav>
+</div>
+<section class="list">
+  <div class="wrap">
+    <p class="count">{items.length} piezas · Precio y disponibilidad por WhatsApp</p>
+    <div class="grid-p">{items.map((p, i) => <ProductCard p={p} eager={i < 4} showCat={!active} />)}</div>
+  </div>
+</section>
+<section class="help">
+  <div class="wrap help-in">
+    <div>
+      <p class="label">¿Buscas algo en especial?</p>
+      <h2>Pregunta por nuestro <em>catálogo</em></h2>
+      <p class="lead">Escríbenos qué te gusta y te mandamos fotos de lo que tenemos disponible.</p>
+    </div>
+    <a class="btn btn-wine" href={waHref('Hola Valmer, estoy buscando una pieza en especial')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Escribir por WhatsApp</a>
+  </div>
+</section>
+<style>
+  .ph-row { display: grid; grid-template-columns: auto minmax(0, 420px); justify-content: space-between; align-items: end; gap: 1rem 3rem; }
+  .ph-row .lead { margin: 0; padding-bottom: .5rem; }
+  @media (max-width: 860px) { .ph-row { grid-template-columns: 1fr; } .ph-row .lead { padding: 0; } }
+  .tabs-bar { position: sticky; top: var(--hdr); z-index: 30; background: rgba(251,247,240,.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .tabs { display: flex; gap: 2.2rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { flex: none; position: relative; padding: 1.15rem 0 1.05rem; font: 450 .72rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; text-decoration: none; color: var(--muted); transition: color .2s; }
+  .tabs sup { font-size: .55rem; margin-left: .25rem; letter-spacing: .05em; }
+  .tabs a:hover { color: var(--wine); }
+  .tabs a[aria-current='page'] { color: var(--wine); }
+  .tabs a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1.5px; background: var(--wine); }
+  @media (max-width: 720px) { .tabs { gap: 1.5rem; } }
+  .list { padding: 2.2rem 0 clamp(4rem, 8vw, 6rem); }
+  .count { font-size: .82rem; color: var(--muted); margin-bottom: 1.8rem; }
+  .help { background: var(--cream-2); padding: clamp(3.5rem, 7vw, 5rem) 0; }
+  .help-in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2rem; }
+  .help h2 { font-size: clamp(2rem, 4vw, 3rem); margin: .8rem 0 .8rem; }
+  @media (max-width: 720px) { .help .btn { width: 100%; } }
+</style>

@@ -2,7 +2,17 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Página no encontrada | Valmer Accesorios" description="Esta página no existe.">
-  <section class="page-hero" style="min-height:55vh;display:grid;align-items:center">
-    <div class="wrap"><p class="eyebrow">Error 404</p><h1>Esta pieza <em>no existe</em></h1><p class="lead">Vuelve a la vitrina para seguir viendo.</p><a class="btn btn-wine" style="margin-top:2rem" href="/colecciones/">Ver colecciones</a></div>
+  <section class="nf">
+    <div class="wrap">
+      <p class="label">Error 404</p>
+      <h1>Esta pieza <em>no está aquí</em></h1>
+      <p class="lead">Puede que el enlace haya cambiado. En la vitrina están todas nuestras piezas.</p>
+      <a class="btn btn-wine" href="/colecciones/">Ir a la vitrina</a>
+    </div>
   </section>
 </Base>
+<style>
+  .nf { min-height: 60vh; display: grid; align-items: center; text-align: center; padding: 4rem 0; }
+  h1 { font-size: clamp(2.8rem, 7vw, 5rem); margin: 1rem 0; }
+  .lead { margin: 0 auto 2rem; }
+</style>

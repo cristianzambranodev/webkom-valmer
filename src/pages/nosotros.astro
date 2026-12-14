@@ -1,44 +1,58 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site } from '../site.config';
 import Icon from '../components/Icon.astro';
+import { img } from '../data/productos';
+import { waHref } from '../lib/contact';
 ---
-<Base title="Nosotros | Valmer Accesorios" description="Valmer es una marca de accesorios de Santa Marta: detalles que destacan tu estilo, con domicilios en la ciudad y envíos a toda Colombia." image="/productos/aretes-tortuga.webp">
-  <section class="page-hero">
+<Base title="Nosotros | Valmer Accesorios" description="Valmer es una marca de accesorios de Santa Marta: detalles que destacan tu estilo, con domicilios en la ciudad y envíos a toda Colombia." image={img('collar-perlas')}>
+  <section class="phead">
     <div class="wrap">
-      <p class="eyebrow">Nosotros</p>
+      <nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a><span aria-hidden="true">/</span><span>Nosotros</span></nav>
       <h1>Detalles que <em>destacan</em></h1>
-      <p class="lead">Una marca de accesorios de Santa Marta, con piezas exclusivas y colecciones que se renuevan.</p>
     </div>
   </section>
   <section class="section">
     <div class="wrap story">
-      <figure class="photo"><img src="/productos/aretes-tortuga.webp" alt="Aretes de tortuga en la tarjeta de presentación de Valmer" width="480" height="600" /></figure>
-      <div>
-        <p class="eyebrow">Nuestra historia</p>
-        <h2 class="title">Así nació <em>Valmer</em></h2>
-        <p class="lead" style="margin-top:1.2rem">Valmer es una marca de Santa Marta pensada para ese detalle que completa tu look: collares, aretes y pulseras para el día a día, para salir de noche y para regalar.</p>
-        {site.preview && <p style="margin-top:1rem;font-size:.95rem"><span class="ph">Pendiente</span> Quién está detrás, cómo empezó y qué significa el nombre. Lo cuenta Valmer.</p>}
+      <figure class="ph1"><img src={img('collar-perlas')} alt="Collar largo de perlas con piedras de colores sobre una camiseta blanca" width="870" height="1088" /></figure>
+      <div class="st">
+        <p class="label">Valmer accesorios</p>
+        <p class="big">Somos una marca de <em>Santa Marta</em> pensada para ese detalle que completa tu look.</p>
+        <p class="lead">Collares, aretes, pulseras y anillos para el día a día, para salir de noche y para regalar. Prendas exclusivas que escogemos pieza por pieza y que mostramos primero en nuestro Instagram.</p>
+        <figure class="ph2"><img src={img('argollas-colores')} alt="Argollas doradas con piedras de colores" width="870" height="1088" loading="lazy" /></figure>
       </div>
     </div>
   </section>
-  <section class="values">
+  <section class="vals-sec">
     <div class="wrap vals">
-      <div><Icon name="sparkles" /><h3>Piezas exclusivas</h3><p>Colecciones nuevas en unidades limitadas.</p></div>
-      <div><Icon name="map-pin" /><h3>Cerca de ti</h3><p>Domicilios en Santa Marta y envíos a toda Colombia.</p></div>
-      <div><Icon name="message-circle" /><h3>Atención directa</h3><p>Te asesoramos por WhatsApp para que elijas la pieza ideal.</p></div>
+      <div><Icon name="sparkles" /><h2>Prendas exclusivas</h2><p>Piezas escogidas una a una, algunas en unidades limitadas.</p></div>
+      <div><Icon name="map-pin" /><h2>Cerca de ti</h2><p>Domicilios en Santa Marta y envíos a toda Colombia.</p></div>
+      <div><Icon name="message-circle" /><h2>Atención directa</h2><p>Te asesoramos por WhatsApp para que elijas la pieza ideal.</p></div>
+    </div>
+  </section>
+  <section class="section cta">
+    <div class="wrap center">
+      <h2>¿Ya tienes tu <em>favorita</em>?</h2>
+      <div class="btns"><a class="btn btn-wine" href="/colecciones/">Ver la vitrina</a><a class="btn btn-line" href={waHref('Hola Valmer')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Escribirnos</a></div>
     </div>
   </section>
 </Base>
 <style>
-  .story { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
-  @media (max-width: 860px) { .story { grid-template-columns: 1fr; } }
-  .photo { margin: 0; max-width: 420px; }
-  .photo img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; border-radius: 210px 210px 0 0; }
-  .vals :global(.icon) { width: 30px; height: 30px; color: var(--wine); }
-  .values { background: var(--butter); color: var(--wine); padding: clamp(4rem, 8vw, 6rem) 0; }
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: start; }
+  figure { margin: 0; overflow: hidden; }
+  figure img { width: 100%; height: 100%; object-fit: cover; }
+  .ph1 { aspect-ratio: 4 / 5; }
+  .st { padding-top: clamp(0rem, 4vw, 3rem); }
+  .big { font-family: var(--display); font-weight: 450; font-size: clamp(1.9rem, 3.4vw, 2.9rem); line-height: 1.12; color: var(--wine); margin: 1.2rem 0 1.4rem; }
+  .big em { font-style: italic; }
+  .ph2 { aspect-ratio: 4 / 5; width: 62%; margin: 3rem 0 0 auto; }
+  @media (max-width: 860px) { .story { grid-template-columns: 1fr; } .ph2 { display: none; } }
+  .vals-sec { background: var(--wine-3); color: var(--cream); padding: clamp(3.5rem, 7vw, 5rem) 0; }
   .vals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
-  @media (max-width: 760px) { .vals { grid-template-columns: 1fr; } }
-  .vals h3 { font-size: 1.9rem; margin: .4rem 0 .6rem; }
-  .vals p { font-weight: 300; opacity: .85; }
+  @media (max-width: 760px) { .vals { grid-template-columns: 1fr; gap: 2rem; } }
+  .vals :global(.icon) { width: 22px; height: 22px; color: var(--gold-l); }
+  .vals h2 { color: var(--cream); font-size: 1.9rem; margin: 1rem 0 .5rem; }
+  .vals p { color: rgba(251,247,240,.72); font-size: .96rem; }
+  .center { text-align: center; }
+  .cta h2 { font-size: clamp(2.3rem, 5vw, 3.6rem); }
+  .btns { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin-top: 2rem; }
 </style>
